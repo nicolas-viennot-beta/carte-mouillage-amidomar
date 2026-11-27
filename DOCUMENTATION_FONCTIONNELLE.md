@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.52 (novembre 2026)  
+**Version:** 2.53 (novembre 2026)  
 **Dernière mise à jour:** 27 novembre 2026  
 **URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
 
@@ -881,6 +881,19 @@ La **carte fantôme** de détection terre/mer (§4.4) n'est pas concernée : ell
 
 ## 5. Couches cartographiques
 
+### 5.0 Lisibilité sur la photo aérienne *(v2.53)*
+
+Audit d'accessibilité demandé par Nicolas le 27/11/2026, confié à un agent indépendant (WCAG 2.2, simulation des trois daltonismes), après le passage au fond Aérienne par défaut (v2.51). Quatre recommandations retenues par Nicolas :
+
+| Élément | Avant | Après | Pourquoi |
+|---|---|---|---|
+| Ordre de dessin | Mouillages existants, ports et cercle du plaisancier créés avant la boucle des couches, donc **sous** les zonages en tuiles (aplats à 70 %) | Remontés **au-dessus de tout** (`COUCHES_DESSUS`, `moveLayer` en fin d'initialisation) ; ordre conservé au changement de fond | Condition pour que le reste soit visible |
+| Cercle du plaisancier | Trait rouge (chevauche) ou vert (libre), 2,5 px | Même couleur, **liseré blanc** de 5 px dessous (`mon-cercle-halo`) ; trait **en tirets** quand il chevauche (propriété `conflit`, `line-dasharray` piloté par l'objet) | Rouge et vert confondus par les daltoniens, surtout sous Natura 2000 (WCAG 1.4.1, 1.4.11) |
+| Zones de mouillage autorisées | Contour orange `#b34000`, 2,7:1 sur la mer sombre | Même contour, **liseré blanc** de 3,5 px dessous (`zones_aot-halo`, drapeau `lisere`) | Seuil de 3:1 non atteint (WCAG 1.4.11) |
+| ZMEL | Aplat orange à 35 % | **Hachures** orange en diagonale (`fill-pattern`, motif 8 × 8 dessiné en canevas, drapeau `hachure`) ; contour plein inchangé ; vignette de légende hachurée elle aussi | Se confondaient avec les AMP pour tous, avec Natura 2000 et les APB pour les daltoniens (WCAG 1.4.1) |
+
+**Ce qui ne peut pas être changé** : les zonages en tuiles (Natura 2000, APB, ZNIEFF, AMP, PNM, habitats, cultures) arrivent déjà colorés par le serveur ; seule leur opacité est réglable côté carte. **Écarté par l'agent** : des tirets sur les 248 cercles d'évitage (illisible), un motif sur les zones AOT (concurrence avec les ZMEL). **Non retenu à ce stade** (évolutions possibles) : opacité des tuiles de 0,7 à 0,55, trait des cercles d'évitage plus clair, vignettes de légende des ports, du maërl et de la posidonie.
+
 ### Protection de la nature
 - 🟨 **Natura 2000 — habitats (SIC/ZSC)** — couche WMTS, identifiable au clic via l'API Carto IGN (voir §4.3)
 - 🟩 **Natura 2000 — oiseaux (ZPS)** — couche WMTS (**cochée par défaut** depuis v2.4, comme la couche habitats), identifiable au clic via l'API Carto IGN
@@ -1543,6 +1556,15 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.53 — 27 novembre 2026
+**Couches plus lisibles sur la photo aérienne, y compris pour les daltoniens**
+- Audit d'accessibilité indépendant (27/11/2026) ; 4 recommandations validées par Nicolas le même jour, sur maquette avant / après. Voir §5.0.
+- Mouillages existants, ports et cercle du plaisancier dessinés au-dessus des zonages.
+- Cercle du plaisancier : liseré blanc, et tirets quand il chevauche un autre mouillage.
+- Zones de mouillage autorisées : liseré blanc sous le contour orange.
+- ZMEL hachurées, sur la carte et dans la légende.
+- Aucune donnée ni texte modifié. Nouveau harnais `test_accessibilite_couches_chromium.js` (§25 des tests).
 
 ### v2.52 — 27 novembre 2026
 **Boutons de carte façon cartes.gouv.fr ; sélecteur de territoires**

@@ -1305,7 +1305,7 @@
 
       { groupe:'Usages de la mer',
         id:'zmel', label:'ZMEL', couleur:'#f9a825',
-        picto:'polygone', statut:'verifie',
+        picto:'polygone', hachure:true, statut:'verifie',
         geojson:'data/zmel.geojson', visible:true,
         note:"Jeu national Cerema/CACEM (647 ZMEL, France entière et Antilles), fourni le 18/09/2026. Capacité d'accueil et contact restent approximatifs : pas de champ e-mail dans la source." },
 
@@ -1318,7 +1318,7 @@
 
       { groupe:'Usages de la mer',
         id:'zones_aot', label:'Zones de mouillage autorisées (AOT)', couleur:'#b34000',
-        picto:'polygone', statut:'local',
+        picto:'polygone', lisere:true, statut:'local',
         geojson:'data/zones-aot.geojson', visible:true,
         // v2.33 : une zone réservée uniquement aux professionnels (propriété
         // `public` = 'professionnels') est dessinée en gris — elle existe, mais
@@ -1912,6 +1912,12 @@
     function picto(c) {
       const k = c.picto || 'aplat', col = c.couleur;
       const svg = s => `<svg class="layer-dot" viewBox="0 0 18 18" aria-hidden="true">${s}</svg>`;
+      if (k === 'polygone' && c.hachure)   // v2.53 : même hachure que sur la carte
+        return svg(`<defs><pattern id="hach-${c.id}" width="4" height="4" patternUnits="userSpaceOnUse"
+                        patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="4"
+                        stroke="${col}" stroke-width="1.6"/></pattern></defs>
+                    <rect x="1.5" y="3" width="15" height="12" rx="1"
+                      fill="url(#hach-${c.id})" stroke="${col}" stroke-width="1.5"/>`);
       if (k === 'polygone')
         return svg(`<rect x="1.5" y="3" width="15" height="12" rx="1"
                       fill="${col}" fill-opacity="0.35" stroke="${col}" stroke-width="1.5"/>`);
@@ -2630,6 +2636,9 @@
       setTimeout(() => d.remove(), 12000);
     });
 
+    // v2.53 : couches dessinées au-dessus de tout le reste, dans cet ordre.
+    const COUCHES_DESSUS = ['aot-cercles-fill','aot-cercles-line','aot-points-c',
+      'ports-pts-halo','ports-pts-c','mon-cercle-fill','mon-cercle-halo','mon-cercle-line'];
     async function initialiser() {
       /* Les couches de travail sont créées AVANT la boucle, afin que la case
          à cocher « autres mouillages » puisse être câblée comme les autres. */
@@ -2669,8 +2678,16 @@
       map.addSource('mon-cercle', { type:'geojson', data:vide });
       map.addLayer({ id:'mon-cercle-fill', type:'fill', source:'mon-cercle',
         paint:{ 'fill-color':['get','couleur'], 'fill-opacity':0.28 } });
+      /* v2.53 : liseré blanc sous le trait, pour qu'il se détache sur la mer
+         sombre de la photo comme sur un aplat Natura 2000 ; trait en tirets
+         quand le cercle chevauche un autre mouillage, pour que le résultat se
+         lise sans la couleur (rouge / vert confondus par les daltoniens,
+         WCAG 1.4.1). */
+      map.addLayer({ id:'mon-cercle-halo', type:'line', source:'mon-cercle',
+        paint:{ 'line-color':'#ffffff', 'line-width':5, 'line-opacity':0.9 } });
       map.addLayer({ id:'mon-cercle-line', type:'line', source:'mon-cercle',
-        paint:{ 'line-color':['get','couleur'], 'line-width':2.5 } });
+        paint:{ 'line-color':['get','couleur'], 'line-width':2.5,
+                'line-dasharray':['case',['get','conflit'],['literal',[2,1.5]],['literal',[1,0]]] } });
 
       for (const c of COUCHES) {
         if (c.aVenir) continue;   // ni source, ni couche, ni écouteur : la case reste grisée
@@ -2712,9 +2729,26 @@
             }
             const vide = !gj.features || gj.features.length === 0;
             map.addSource(c.id, { type:'geojson', data:gj });
+            /* v2.53 : les ZMEL sont hachurées (motif dessiné ici, sans fichier
+               image) : en aplat orange, elles se confondaient avec les aires
+               marines protégées et Natura 2000. Contour plein inchangé. */
+            if (c.hachure && !map.hasImage('hachure-' + c.id)) {
+              const cv = document.createElement('canvas'); cv.width = cv.height = 8;
+              const g = cv.getContext('2d'); g.strokeStyle = c.couleur; g.lineWidth = 2;
+              g.beginPath(); g.moveTo(-2,2); g.lineTo(2,-2); g.moveTo(0,8); g.lineTo(8,0);
+              g.moveTo(6,10); g.lineTo(10,6); g.stroke();
+              map.addImage('hachure-' + c.id, g.getImageData(0,0,8,8));
+            }
             map.addLayer({ id:c.id+'-fill', type:'fill', source:c.id,
               layout:{ visibility: c.visible ? 'visible':'none' },
-              paint:{ 'fill-color':c.couleurExpr || c.couleur, 'fill-opacity':0.35 } });
+              paint: c.hachure ? { 'fill-pattern':'hachure-' + c.id }
+                               : { 'fill-color':c.couleurExpr || c.couleur, 'fill-opacity':0.35 } });
+            /* v2.53 : liseré blanc sous le contour (zones AOT) — l'orange seul
+               n'atteignait pas le contraste de 3:1 sur la mer sombre (WCAG 1.4.11). */
+            if (c.lisere)
+              map.addLayer({ id:c.id+'-halo', type:'line', source:c.id,
+                layout:{ visibility: c.visible ? 'visible':'none' },
+                paint:{ 'line-color':'#ffffff', 'line-width':3.5, 'line-opacity':0.8 } });
             map.addLayer({ id:c.id+'-line', type:'line', source:c.id,
               layout:{ visibility: c.visible ? 'visible':'none' },
               paint:{ 'line-color':c.couleurExpr || c.couleur, 'line-width':1.5 } });
@@ -2751,7 +2785,7 @@
           const v = e.target.checked ? 'visible' : 'none';
           const ids = c.aot        ? ['aot-cercles-fill','aot-cercles-line','aot-points-c']
                     : c.id==='ports' ? ['ports-layer','ports-pts-halo','ports-pts-c']
-                    : c.geojson    ? [c.id+'-fill', c.id+'-line']
+                    : c.geojson    ? [c.id+'-fill', c.id+'-halo', c.id+'-line']
                     : (Array.isArray(c.tiles) ? c.tiles : [c.tiles])
                         .map((u,i) => (i ? c.id+'-'+i : c.id) + '-layer');
           ids.forEach(i => { if (map.getLayer(i)) map.setLayoutProperty(i,'visibility',v); });
@@ -2780,6 +2814,12 @@
           }
         }
       }
+      /* v2.53 : couches de travail au-dessus des zonages. Créées avant la
+         boucle (pour câbler leurs cases), elles se retrouvaient dessous, à
+         moitié cachées par les aplats en tuiles à 70 %. L'ordre est ensuite
+         conservé au changement de fond (changerFond). */
+      COUCHES_DESSUS.forEach(id => { if (map.getLayer(id)) map.moveLayer(id); });
+
 
       /* Clics sur les ports et les ZMEL : ils ouvrent la modale d'orientation
          au lieu de poser un mouillage. */
@@ -5202,6 +5242,7 @@
 
       const f = cercle(position[0], position[1], r);
       f.properties.couleur = conflits.length ? '#c9191e' : '#18753c';
+      f.properties.conflit = conflits.length > 0;   // v2.53 : tirets
       if (src) src.setData({ type:'FeatureCollection', features:[f] });
 
       // v2.7 : une fois le calcul fait, le message de conclusion remplace l'intitulé

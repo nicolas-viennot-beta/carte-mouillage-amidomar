@@ -23,7 +23,11 @@ fonctionnalité correspondante a réellement disparu.
 dit ce qu'ils ne couvrent pas. **Les réécrire de zéro n'est plus nécessaire** :
 les compléter l'est.
 
-**Dernière exécution : 27 nov. 2026 (v2.52) — boutons de carte façon cartes.gouv.fr, sélecteur de territoires.**
+**Dernière exécution : 27 nov. 2026 (v2.53) — couches plus lisibles sur la photo aérienne.**
+- §6 : **OK**. §10 : **59/59** Node ; Chromium **20/22** au premier passage (§10.7 « 6.622611, 43.267710 », l'aléa connu du harnais), puis **22/22** deux fois de suite. §15 : **13/13**. §16 : **OK**. §17 + §19 + §21.1 : **84/84**, §17.5 **17/17**. §18 : **29/29**. §19.2 : **9/9**. §20 : **25/25**. §20 bis : **19/19**. §21.4 : **17/17**. §22 : **24/24**. §23 : **29/29**. §24 : **37/37**. §25 (nouveau) : **17/17**.
+- **Vérifié en réel en local** (Mac, réseau ouvert, navigateur intégré, 1024 × 768) : Saint-Tropez, vrai clic près d'un mouillage existant, longueur 9 m, profondeur 5 m → « risque de collision », cercle rouge en tirets avec liseré blanc, au-dessus de la zone AOT ; zone AOT bordée de blanc ; ZMEL de Cavalaire hachurée sur l'aplat Natura 2000. Aucune exception JavaScript. Reste à vérifier sur la version publiée.
+
+**Exécution précédente : 27 nov. 2026 (v2.52) — boutons de carte façon cartes.gouv.fr, sélecteur de territoires.**
 - §6 (syntaxe, exécution réelle, 0 focus, `rayonEvitage`) : **OK**. §10 : **59/59** Node, **22/22** Chromium. §15 : **13/13**. §16 : **OK**. §17 + §19 + §21.1 : **84/84** Node, §17.5 **17/17**. §18 : **29/29** (adapté : panneau « Fond de carte »). §19.2 : **9/9**. §20 : **25/25**. §20 bis : **19/19**. §21.4 : **17/17**. §22 : **24/24**. §23 : **29/29**. §24 : **37/37** (réécrit pour la v2.52).
 - **Aléa connu, sans lien avec la v2.52** : `test_interface_chromium.js` interroge en vrai le géocodeur de l'IGN ; quand il tarde plus de 6 s, le harnais relit l'ancienne liste et un ou deux contrôles du §10.7 échouent (« virgule ambiguë » ou « inversion »). Constaté le 27/11/2026 sur la v2.51 publiée comme sur la v2.52 (sur 3 passages : v2.51 1 échec, v2.52 2 échecs), puis 22/22 au passage complet ci-dessus. À rendre déterministe (simuler le géocodeur) dans une évolution à part.
 - **Vérifié en réel en local** (Mac, réseau ouvert, navigateur intégré de l'app Claude, 800 px puis 375 × 812) : ouverture sur la photo aérienne, `sourcesFond` = `Ortho IGN, plan_ign`, pastille « 9 » ; panneaux Couches, Fond de carte et Territoires ouverts au clic ; Guadeloupe → recadrage et message « 🚧 En construction » ; recherche « 47.6945, -3.3480 » (rade de Lorient) → panneau complet (règles locales 56, vigilance, profondeur), bouton des territoires toujours visible ; aucune exception JavaScript, aucune alerte « Fond de carte indisponible ». **Non vérifié dans ce navigateur** : le plein écran (refusé par le navigateur intégré ; vérifié dans Playwright, §24.3).
@@ -3299,3 +3303,32 @@ qui est dessiné en son centre (rien par-dessus). Réécrit pour la v2.52 (37 v�
 - Carte embarquée en iframe : le bouton plein écran n'apparaît que si la page hôte l'autorise (`allowfullscreen`).
 - Rendu réel des tuiles sur les territoires d'outre-mer (fonds IGN, couches nationales).
 
+## 25. Lisibilité des couches sur la photo aérienne *(v2.53)*
+
+*Harnais : `test_accessibilite_couches_chromium.js` (Playwright, 1440 × 900). Voir DOCUMENTATION_FONCTIONNELLE.md §5.0.*
+
+### 25.1 Ordre de dessin
+1. Les 8 dernières couches du style sont, dans l'ordre : `aot-cercles-fill`, `aot-cercles-line`, `aot-points-c`, `ports-pts-halo`, `ports-pts-c`, `mon-cercle-fill`, `mon-cercle-halo`, `mon-cercle-line`.
+2. `aot-points-c` est au-dessus de toutes les couches en tuiles (`*-layer`).
+
+### 25.2 Zones AOT
+1. `zones_aot-halo` existe : `#ffffff`, 3,5 px, juste sous `zones_aot-line`.
+2. Le contour garde l'expression orange `#b34000` / gris `#6a6a6a`.
+
+### 25.3 ZMEL
+1. `zmel-fill` a `fill-pattern = hachure-zmel` et l'image est chargée.
+2. `zmel-line` reste `#f9a825`, plein.
+3. La vignette ZMEL de la légende contient un `<pattern id="hach-zmel">`.
+4. `zones_aot-fill` n'a pas de motif.
+
+### 25.4 Cercle du plaisancier
+1. Longueur 9 m, profondeur 5 m, point à ~15 m d'un mouillage existant → propriété `conflit = true`, couleur `#c9191e`.
+2. Point loin de tout mouillage → `conflit = false`, `#18753c`.
+3. `mon-cercle-line` : `line-dasharray` piloté par `conflit` (`[2, 1.5]` si vrai) ; `mon-cercle-halo` blanc.
+
+### 25.5 Changement de fond
+1. Passer en Simple → les 8 couches restent les dernières, `zones_aot-halo` présent, hachures ZMEL (motif et image) présentes.
+2. `pageerror` : 0.
+
+### 25.6 Non couvert — à vérifier en réel
+- Le rendu visuel des tirets, liserés et hachures sur les tuiles réelles (harnais réseau coupé) ; le contraste effectif sur une côte claire (sable, rochers).

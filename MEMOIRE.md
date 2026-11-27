@@ -244,3 +244,9 @@
   bord ; (3) le navigateur intégré de l'app Claude refuse le plein écran,
   le vérifier dans Playwright (qui l'accepte). Les silhouettes des
   territoires viennent d'IGN Admin Express (Licence ouverte), embarquées.
+- **27/11/2026** — Audit d'accessibilité des couches confié à un agent
+  indépendant ; Nicolas a retenu 4 recommandations sur maquette avant /
+  après (v2.53, cf. DOCUMENTATION_FONCTIONNELLE.md §5.0). Méthode qui a
+  marché : maquette hors dépôt + captures avant / après sur fond aérien,
+  avant toute modification. Piège : un onglet en arrière-plan du navigateur
+  intégré ne charge pas la carte — mesurer et capturer au premier plan.
