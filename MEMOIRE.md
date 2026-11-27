@@ -230,3 +230,8 @@
 - **14/11/2026** — Plusieurs sessions Claude peuvent travailler en parallèle
   sur ce dépôt : toujours `git fetch` et relire l'état de `main` juste avant
   de committer.
+- **27/11/2026** — Fond Aérienne par défaut (v2.51). Piège : au large, hors
+  emprise des prises de vue IGN, l'orthophoto renvoie des tuiles blanches
+  (pas des 404) — la mer paraît blanche. Les couches en tuiles (Natura,
+  APB, ZNIEFF…) reçoivent leur couleur du serveur : aucun motif ni couleur
+  ne peut y être changé côté carte, seulement l'opacité.

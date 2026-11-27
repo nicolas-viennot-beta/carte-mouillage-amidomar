@@ -74,7 +74,9 @@ const LAUNCH = process.env.CHROME ? { executablePath: process.env.CHROME } : {};
   chk('picto Cartes dans le bandeau, avant le titre', p.svg && p.svgFirst, p.titre);
   chk('« Fond de carte » est le dernier bloc de la colonne', p.dernier);
   chk('deux fonds : Simple et Aérienne, avec vignette', p.btns.length === 2 && p.btns[0].t === 'Simple' && p.btns[1].t === 'Aérienne' && p.btns.every(x => x.img), JSON.stringify(p.btns));
-  chk('Simple coché au chargement', p.btns[0] && p.btns[0].on === 'true' && p.btns[1].on === 'false');
+  // v2.51 : la carte s'ouvre sur la photo aérienne.
+  chk('Aérienne cochée au chargement', p.btns[1] && p.btns[1].on === 'true' && p.btns[0].on === 'false');
+  chk('style de départ = Aérienne (fondActuel)', await page.evaluate(() => fondActuel === 'aerial' && FOND_DEFAUT === 'aerial'));
   chk('plus de sélecteur flottant en bas à gauche', !p.selecteur);
 
   console.log('--- §18.3  Changer de fond conserve les couches AMIDOMAR ---');
@@ -87,7 +89,7 @@ const LAUNCH = process.env.CHROME ? { executablePath: process.env.CHROME } : {};
   // Le panneau s'ouvre replié (v2.32) : on le déplie comme l'usager.
   await page.click('#layer-panel .panel-header'); await page.waitForTimeout(300);
   chk('couches AMIDOMAR présentes avant bascule', avant.lays.length > 5, avant.lays.length + ' couches, ' + avant.srcs.length + ' sources');
-  await page.click('.fond-carte-btn[data-fond="aerial"]');
+  await page.click('.fond-carte-btn[data-fond="simple"]');
   await page.waitForTimeout(2500);
   const apres = await page.evaluate(nos => {
     const st = map.getStyle();
@@ -97,16 +99,16 @@ const LAUNCH = process.env.CHROME ? { executablePath: process.env.CHROME } : {};
       fond: [...sourcesFond], ordreOk: nos.every((id, i) => i === 0 || ids.indexOf(id) > ids.indexOf(nos[i - 1])),
       coche: document.querySelector('.fond-carte-btn[aria-checked="true"]').dataset.fond };
   }, avant.lays);
-  chk('Aérienne : aucune couche AMIDOMAR perdue', apres.manquantes.length === 0, apres.manquantes.join(', ') || 'toutes là');
-  chk('Aérienne : toutes nos sources présentes', avant.srcs.every(k => apres.srcs.includes(k)));
-  chk('Aérienne : visibilité de chaque couche conservée', JSON.stringify(apres.vis) === JSON.stringify(avant.vis));
-  chk('Aérienne : ordre de nos couches conservé', apres.ordreOk);
-  chk('Aérienne : sourcesFond = sources du nouveau fond seul', apres.fond.every(k => !avant.srcs.includes(k)), apres.fond.join(','));
-  chk('Aérienne cochée', apres.coche === 'aerial');
-  await page.click('.fond-carte-btn[data-fond="simple"]');
+  chk('Simple : aucune couche AMIDOMAR perdue', apres.manquantes.length === 0, apres.manquantes.join(', ') || 'toutes là');
+  chk('Simple : toutes nos sources présentes', avant.srcs.every(k => apres.srcs.includes(k)));
+  chk('Simple : visibilité de chaque couche conservée', JSON.stringify(apres.vis) === JSON.stringify(avant.vis));
+  chk('Simple : ordre de nos couches conservé', apres.ordreOk);
+  chk('Simple : sourcesFond = sources du nouveau fond seul', apres.fond.every(k => !avant.srcs.includes(k)), apres.fond.join(','));
+  chk('Simple cochée', apres.coche === 'simple');
+  await page.click('.fond-carte-btn[data-fond="aerial"]');
   await page.waitForTimeout(2500);
   const retour = await page.evaluate(nos => { const ids = map.getStyle().layers.map(l => l.id); return nos.filter(id => !ids.includes(id)); }, avant.lays);
-  chk('retour Simple : aucune couche perdue', retour.length === 0, retour.join(', ') || 'toutes là');
+  chk('retour Aérienne : aucune couche perdue', retour.length === 0, retour.join(', ') || 'toutes là');
 
   // Clavier : flèche droite depuis Simple → Aérienne
   await page.focus('.fond-carte-btn[data-fond="simple"]'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1500);

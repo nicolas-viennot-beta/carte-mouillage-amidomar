@@ -1,7 +1,7 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.50 (novembre 2026)  
-**Dernière mise à jour:** 20 novembre 2026  
+**Version:** 2.51 (novembre 2026)  
+**Dernière mise à jour:** 27 novembre 2026  
 **URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
 
 ---
@@ -40,7 +40,7 @@ La **Carte AMIDOMAR** est un outil d'aide au choix d'un emplacement de mouillage
 ### Droite — Panneau latéral
 - **« Couches affichées »** — légende avec état des sources, **repliée au démarrage** *(v2.32)*. Le bandeau bleu porte à droite un chevron en pastille (24 px, cadre blanc sur `#003189`) : ▸ replié, ▾ déplié. Le bandeau est un bouton à part entière — `role="button"`, `tabindex="0"`, `aria-expanded` tenu à jour, réponse à Entrée et à Espace — parce qu'il est devenu le seul accès à la liste des couches. Replier la liste **ne masque aucune couche** : les couches restent chargées et affichées, et les pastilles d'état ✓/✗ continuent d'être renseignées derrière le repli
   - *(v2.36)* Le bandeau porte à gauche du titre le **picto « Cartes »** (pile de calques, 18 px, blanc) — celui du bouton de l'ancien sélecteur de fond de carte de carte-facile.
-  - *(v2.36)* **Fond de carte**, tout en bas du panneau, sous la légende ✓/✗ : deux vignettes côte à côte, **Simple** (Plan IGN) et **Aérienne** (photographie). Le fond actif est encadré en Bleu France `#000091`, libellé en gras. Groupe de boutons radio (`role="radiogroup"`, `role="radio"`, `aria-checked`) : Tab entre dans le groupe sur le fond actif, les flèches passent d'un fond à l'autre. Comme le reste du panneau, ce bloc est **masqué tant que le panneau est replié**. Changer de fond **conserve toutes les couches AMIDOMAR** (voir §4.7)
+  - *(v2.36)* **Fond de carte**, tout en bas du panneau, sous la légende ✓/✗ : deux vignettes côte à côte, **Simple** (Plan IGN) et **Aérienne** (photographie). *(v2.51)* La carte s'ouvre sur **Aérienne**. Le fond actif est encadré en Bleu France `#000091`, libellé en gras. Groupe de boutons radio (`role="radiogroup"`, `role="radio"`, `aria-checked`) : Tab entre dans le groupe sur le fond actif, les flèches passent d'un fond à l'autre. Comme le reste du panneau, ce bloc est **masqué tant que le panneau est replié**. Changer de fond **conserve toutes les couches AMIDOMAR** (voir §4.7)
 
 Le panneau « Mon mouillage » (supprimé en v1.2), le formulaire intégré au popup (v1.2 à v2.2) puis le bloc de droite « Calcul rayon d'évitage » (v2.3 et v2.4) ont été successivement abandonnés : depuis **v2.5**, le formulaire du rayon d'évitage est dans le bloc de proximité de la modale centrale (voir §4.0 C6 et §4.2). La colonne de droite ne contient plus que « Couches affichées ».
 
@@ -814,7 +814,9 @@ Le bouton ✕ d'effacement reste à l'intérieur du champ, à droite. Le déroul
 
 ### 4.7 Fond de carte — choix dans la colonne de droite *(v2.36)*
 
-**Ce que voit l'usager** — voir §2 : deux vignettes, Simple et Aérienne, en bas de « Couches affichées ». Libellés lus dans le style lui-même (`metadata.fr.name`), vignettes `CarteFacile.mapThumbnails`.
+**Ce que voit l'usager** — voir §2 : deux vignettes, Simple et Aérienne, en bas de « Couches affichées ».
+
+**Fond à l'ouverture** *(v2.51, demande de Nicolas du 27/11/2026)* — la carte s'ouvre sur **Aérienne** (constante `FOND_DEFAUT`, qui fixe à la fois le style de départ de la carte et le fond coché). La photo aide le plaisancier à reconnaître son mouillage (côte, roches, bateaux). Rien d'autre ne change : `sourcesFond` relève au démarrage les sources du fond affiché (`Ortho IGN`, `plan_ign`), la détection terre / mer lit toujours la carte fantôme sur Simple. **Limite constatée le 27/11/2026** : au large, hors de l'emprise des prises de vue IGN (vers 15 km de la côte, ex. 47.62, -3.80 au zoom 14), le serveur renvoie des tuiles **blanches** — la mer y paraît blanche. Sans effet sur les mouillages, tous près de la côte ; l'usager peut repasser en Simple. Libellés lus dans le style lui-même (`metadata.fr.name`), vignettes `CarteFacile.mapThumbnails`.
 
 **Pourquoi le `MapSelectorControl` de carte-facile a été retiré** — en plus du regroupement demandé (tout ce qui règle l'affichage au même endroit), le contrôle d'origine appelait `map.setStyle(style)` sans précaution. Constaté le 6 novembre 2026 sur la version publiée (v2.35) : passer en Aérienne faisait tomber le style de 321 à 155 couches et de 19 à 2 sources — **toutes les couches AMIDOMAR disparaissaient** (AOT, ports, ZMEL, zonages, cercle d'évitage) jusqu'au rechargement de la page, et revenir en Simple ne les rendait pas.
 
@@ -1266,9 +1268,10 @@ https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/?vue=existant
 ### ✅ 18. Fond de carte *(colonne de droite depuis v2.36)*
 - [ ] Plus aucun bouton de sélecteur de fond en bas à gauche de la carte
 - [ ] Le bandeau « Couches affichées » porte le picto Cartes (pile de calques) à gauche du titre
-- [ ] Déplier « Couches affichées » → tout en bas, bloc « Fond de carte » avec deux vignettes **Simple** et **Aérienne** ; Simple encadré en bleu au chargement
-- [ ] Cliquer **Aérienne** → la photographie s'affiche **et** les AOT, ports, ZMEL et zonages restent visibles ; cocher/décocher une couche fonctionne toujours
-- [ ] Poser un point sur Aérienne, puis revenir en **Simple** → le point, son cercle et les couches sont toujours là
+- [ ] Déplier « Couches affichées » → tout en bas, bloc « Fond de carte » avec deux vignettes **Simple** et **Aérienne** ; *(v2.51)* **Aérienne** encadré en bleu au chargement
+- [ ] À l'ouverture, la photographie s'affiche **et** les AOT, ports, ZMEL et zonages sont visibles dessus
+- [ ] Cliquer **Simple** → le plan IGN s'affiche, les couches restent visibles ; cocher/décocher une couche fonctionne toujours
+- [ ] Poser un point sur Simple, puis revenir en **Aérienne** → le point, son cercle et les couches sont toujours là
 - [ ] Au clavier : Tab jusqu'au fond actif, flèche → / ← pour changer de fond
 - [ ] Aucune erreur console pendant les bascules
 
@@ -1508,6 +1511,14 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.51 — 27 novembre 2026
+**La carte s'ouvre sur la photo aérienne**
+- Demande de Nicolas (27/11/2026) : fond **Aérienne** par défaut à l'ouverture, au lieu de Simple. Nouvelle constante `FOND_DEFAUT = 'aerial'` : style de départ de la carte et fond coché dans « Fond de carte ». Le bouton Simple reste disponible.
+- Inchangé : détection terre / mer (carte fantôme toujours sur Simple), conservation des couches au changement de fond, alerte « Fond de carte indisponible » (qui surveille désormais les sources du fond aérien relevées au démarrage).
+- Limite constatée : au large, hors emprise des prises de vue IGN, tuiles blanches. Voir §4.7.
+- Audit d'accessibilité des couleurs de couches demandé en parallèle (agent indépendant, 27/11/2026) : recommandations soumises à Nicolas, **aucune appliquée** dans cette version.
+- Tests : `test_fond_recherche_chromium.js` (§18) adapté — Aérienne cochée au chargement, bascule Aérienne → Simple → Aérienne.
 
 ### v2.50 — 20 novembre 2026
 **Morbihan : 8 zones autorisées au lieu de 15, sur les réponses de la DDTM 56**

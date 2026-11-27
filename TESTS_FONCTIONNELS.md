@@ -23,7 +23,11 @@ fonctionnalité correspondante a réellement disparu.
 dit ce qu'ils ne couvrent pas. **Les réécrire de zéro n'est plus nécessaire** :
 les compléter l'est.
 
-**Dernière exécution : 20 nov. 2026 (v2.50) — Morbihan réduit à 8 zones sur réponses de la DDTM 56.**
+**Dernière exécution : 27 nov. 2026 (v2.51) — fond Aérienne à l'ouverture.**
+- §6 (syntaxe, exécution réelle, 0 focus, `rayonEvitage`) : **OK**. §10 : **59/59** Node, **22/22** Chromium. §15 : **13/13**. §16 : **OK**. §17 + §19 + §21.1 : **84/84** Node, §17.5 **17/17**. §18 : **28/28** (adapté : Aérienne cochée au chargement, bascule Aérienne → Simple → Aérienne). §19.2 : **9/9**. §20 : **25/25**. §20 bis : **19/19**. §21.4 : **17/17**. §22 : **24/24**. §23 : **29/29**. §24 : **13/13**.
+- **Vérifié en réel en local** (Mac, réseau ouvert, navigateur intégré de l'app Claude) : à l'ouverture, orthophoto affichée, `fondActuel = aerial`, `sourcesFond` = `Ortho IGN, plan_ign`, pas d'alerte « Fond de carte indisponible ». Gâvres au zoom 15 : couches dessinées sur la photo ; clic en mer → popup complet (règles locales 56, ZNIEFF, profondeur Shom) ; clic dans le bourg → « vous êtes à terre » (carte fantôme). Aucune exception JavaScript (seuls des 404 de tuiles WMTS, déjà connus). **Constat** : au large (47.62, -3.80, zoom 14), tuiles orthophoto blanches — hors emprise IGN. Reste à vérifier sur la version publiée.
+
+**Exécution précédente : 20 nov. 2026 (v2.50) — Morbihan réduit à 8 zones sur réponses de la DDTM 56.**
 - §6 **OK**, §10 **59/59** Node et **22/22** Chromium, §16 **OK**, §17 + §19 + §21.1 **84/84** (12 tests ajoutés ou revus pour le Morbihan), §17.5 **17/17**, §15 **13/13**, §18 **27/27**, §19.2 **9/9**, §20 **25/25**, §20 bis **19/19**, §21.4 **17/17**, §22 **24/24**, §23 **29/29**, §24 **13/13**. Aucun échec, aucun aléa au premier passage.
 - **Vérifié en réel en local** (navigateur intégré, réseau ouvert) : fichier servi à 65 zones dont 8 du 56 ; en rade de Lorient, 7 polygones dessinés (Lorient, Lanester ×2, Riantec ×4), plus de Kersabu ; aucun polygone du 56 à Belle-Île ; aucune erreur JavaScript (sept réponses 404 de ressources distantes, sans lien avec les zones).
 - **Vérifié en réel sur la version publiée** (20 nov. 2026, commit `001bf9f`, navigateur intégré, rattachement Shom réel) : fichiers servis à jour (65 zones dont 8 du 56 sur Lorient, Lanester, Riantec, Hœdic ; fiche 56 sans « avant-arrière » ; table des communes sans Sauzon) ; clic à Gâvres sur l'ancienne zone de Kersabu (47.70175, -3.32268) → « Emplacement rattaché à : Morbihan (56) », bandeau « Nouvelle demande d'autorisation impossible dans cette zone », carte « uniquement dans certaines zones autorisées », bloc « À reporter » masqué, plus de polygone orange. Non rejoué en ligne : clic dans Stervins (carte verte), couvert par le harnais Chromium.
@@ -374,7 +378,7 @@ la v2.17 (inversion de la charge de la preuve et garde-fou de couverture).*
      comme une protection active.
    - Vérification : lecture du code + `mapTerrain.getStyle()` en console.
 
-5. **Test visuel (si navigateur disponible) : clic à terre sur fond Simple**
+5. **Test visuel (si navigateur disponible) : clic à terre sur fond Simple** *(depuis la v2.51, la carte s'ouvre sur Aérien : le test 6 se fait sans bascule)*
    - Action : ouvrir la carte, sélectionner le fond Simple, cliquer sur une
      zone de relief/bâti loin de la mer.
    - Attendu : popup rouge « Vous êtes à terre », aucune coordonnée affichée.
@@ -3015,15 +3019,15 @@ exécutable Chrome si Playwright n'a pas le sien.
 1. `svg.panel-picto` est le **premier enfant** de `.panel-titre` dans le bandeau.
 2. `.fond-carte` est le **dernier enfant** de `#layer-panel-body`.
 3. Deux `.fond-carte-btn` : `simple` libellé « Simple », `aerial` libellé « Aérienne », chacun avec une vignette (`img[src]`).
-4. Au chargement : `simple` `aria-checked="true"`, `aerial` `"false"`.
+4. *(v2.51)* Au chargement : `aerial` `aria-checked="true"`, `simple` `"false"` ; `fondActuel === FOND_DEFAUT === 'aerial'`.
 5. Aucun `.cartefacile-btn-icon--stack` ni `.cartefacile-ctrl-map-selector-panel` dans le DOM.
 
 ### 18.3 Changer de fond conserve les couches AMIDOMAR
 *Pourquoi ce test : l'ancien `MapSelectorControl` effaçait toutes nos couches
 (constaté sur la v2.35 publiée, 321 → 155 couches).*
 1. Déplier le panneau (il s'ouvre replié), relever les couches dont la source n'est pas dans `sourcesFond` (attendu : > 5 ; 23 couches et 18 sources au 6 nov. 2026).
-2. Cliquer « Aérienne », attendre 2,5 s → **aucune** de ces couches ne manque ; toutes leurs sources présentes ; `layout.visibility` de chacune inchangée ; leur ordre relatif inchangé ; `sourcesFond` ne contient plus que les sources du nouveau fond ; `aerial` coché.
-3. Revenir en « Simple » → aucune couche perdue.
+2. *(v2.51 : sens inversé, on part d'Aérienne)* Cliquer « Simple », attendre 2,5 s → **aucune** de ces couches ne manque ; toutes leurs sources présentes ; `layout.visibility` de chacune inchangée ; leur ordre relatif inchangé ; `sourcesFond` ne contient plus que les sources du nouveau fond (`plan_ign`) ; `simple` coché.
+3. Revenir en « Aérienne » → aucune couche perdue.
 4. Focus sur « Simple », flèche → : sélection **et** focus passent sur « Aérienne ».
 5. Clic sur la carte après bascule → `#coords-popup` visible.
 6. `pageerror` : 0.

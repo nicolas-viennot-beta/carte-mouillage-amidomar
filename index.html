@@ -1271,9 +1271,15 @@
        À partir d'ici, il n'est normalement pas nécessaire de modifier le code.
        ======================================================================== */
 
+    /* v2.51 : fond affiché à l'ouverture. La photo aérienne aide le
+       plaisancier à reconnaître son mouillage (côte, roches, bateaux).
+       La détection terre / mer n'en dépend pas : elle lit la carte fantôme,
+       toujours sur le fond « simple ». */
+    const FOND_DEFAUT = 'aerial';
     const map = new maplibregl.Map({
       container:'map',
-      style: CarteFacile.mapStyles.simple,
+      // v2.51 : la carte s'ouvre sur la photo aérienne (voir FOND_DEFAUT).
+      style: CarteFacile.mapStyles[FOND_DEFAUT],
       center: CONFIG.centre,
       zoom: CONFIG.zoom,
       maxZoom: 18.9,
@@ -1659,7 +1665,7 @@
     /* Fonds proposés : les deux de l'ancien sélecteur. Le libellé vient du
        style lui-même (metadata.fr.name : « Simple », « Aérienne »). */
     const FONDS = ['simple', 'aerial'];
-    let fondActuel = 'simple';
+    let fondActuel = FOND_DEFAUT;
     function nomFond(k) {
       const st = CarteFacile.mapStyles[k] || {};
       return (st.metadata && st.metadata.fr && st.metadata.fr.name) || k;
