@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.53 (novembre 2026)  
+**Version:** 2.54 (novembre 2026)  
 **Dernière mise à jour:** 27 novembre 2026  
 **URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
 
@@ -145,6 +145,7 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 
 #### C3 — Clic à terre
 - Popup rouge : « Attention, vous êtes à terre. Positionnez votre mouillage sur une étendue d'eau. » Pas de coordonnées, pas de marqueur. Détection : voir §4.4.
+- *(v2.54)* Le point **précédent** est effacé : repère, cercle d'évitage, phrase « Coordonnées GPS non proposées… » et coches du guide d'étapes disparaissent, comme avec « Effacer le point ». Seule l'alerte reste. Un clic sur un port ou une ZMEL, lui, ne touche pas au point choisi (sa fiche s'ouvre par-dessus).
 
 #### C4 — Parcelle de cultures marines *(réécrit en v2.18)*
 - *(v2.48)* Bandeau commun « **Nouvelle demande d'autorisation impossible dans cette zone** » (voir C5, tableau du bandeau), phrase « Vous êtes sur une parcelle de cultures marines. » sauf si la règle locale interdit aussi (elle prime), puis carte rouge « **Parcelle de cultures marines** » / « Mouillage interdit », bouton « Voir le détail ». Le texte ci-dessous est celui du détail (vue détail, §C5).
@@ -1556,6 +1557,13 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.54 — 27 novembre 2026
+**Un clic à terre efface le point précédent**
+- Constaté par Claude le 27/11/2026 sur la version publiée, en testant la v2.51 : après un clic à terre, le repère rouge du clic d'avant restait sur la carte, alors que C3 dit « pas de marqueur ». Même résultat sur les deux fonds : défaut ancien, sans lien avec le fond aérien. Correction validée par Nicolas le même jour.
+- Ce qui restait aussi : la phrase « Coordonnées GPS non proposées… » du point d'avant (d'où l'impression d'un doublon sous « vous êtes à terre »), les coches « emplacement choisi » et « coordonnées copiées » du guide, et le cercle d'évitage. Les coordonnées et le bouton de première demande, eux, étaient déjà masqués : aucune ancienne coordonnée n'était copiable.
+- Cause : dans `traiterPointCarte`, la branche « à terre » sortait **avant** la remise à zéro du point précédent. Cette remise à zéro est déplacée avant le test terre / mer (code existant, sans duplication), suivie d'un `recalculer()` qui vide le cercle et met le guide à jour. Ports et ZMEL inchangés (leur test vient avant). Estran reconnu par le Shom : inchangé, le clic se poursuit.
+- Tests : nouveau `test_terre_chromium.js` (TESTS_FONCTIONNELS.md §26, 13 contrôles), qui échoue sur la version d'avant (5 échecs : repère, position, coche, phrase, repère) et passe sur la v2.54. Voir C3.
 
 ### v2.53 — 27 novembre 2026
 **Couches plus lisibles sur la photo aérienne, y compris pour les daltoniens**

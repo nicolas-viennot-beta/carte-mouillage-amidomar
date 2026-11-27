@@ -4879,6 +4879,24 @@
       // (arbitrage de Nicolas, 15/10/2026, après relecture UX)
       verifEnCours = true;
 
+      // Le point précédent est effacé dès maintenant, AVANT le test terre / mer
+      // (v2.54). Jusqu'ici, ce nettoyage venait après : un clic à terre sortait
+      // avant lui et laissait l'ancien repère sur la carte, son cercle
+      // d'évitage, la phrase « Coordonnées GPS non proposées… » et les coches du
+      // guide d'étapes — alors que la spec dit « pas de marqueur » à terre.
+      // Le marqueur précédent est aussi retiré pendant l'attente des services,
+      // pour ne pas laisser de coordonnées d'un point différent affichées.
+      if (marker) { marker.remove(); marker = null; }
+      position = null;
+      // v2.13 : tout nouveau clic remet les étapes 3 et 4 à zéro — l'ancien
+      // emplacement n'est plus choisi, et ses coordonnées copiées ne valent plus.
+      copieFaite = false;
+      reportBlock.style.display = 'none';
+      masquerCoordonnees(null);   // v2.33
+      majBoutonDN(null);          // v2.45
+      boatBlock.style.display = 'none';
+      recalculer();               // v2.54 : vide le cercle d'évitage et met les étapes à jour
+
       // La détection locale est instantanée mais classe plages, dunes et marais
       // comme de la terre. Elle ne vaut donc plus qu'en première instance : son
       // verdict « à terre » est soumis au trait terre-mer du Shom, qui place
@@ -4914,17 +4932,7 @@
       // v2.18 : les cultures marines étaient jusqu'ici vérifiées localement, sur
       // un polygone fictif ; elles le sont désormais sur le cadastre conchylicole
       // des DDTM, en réseau — d'où leur passage dans cette branche.
-      // Le marqueur précédent est retiré pendant l'attente pour ne pas laisser
-      // de coordonnées d'un point différent affichées pendant la vérification.
-      if (marker) { marker.remove(); marker = null; }
-      position = null;
-      // v2.13 : tout nouveau clic remet les étapes 3 et 4 à zéro — l'ancien
-      // emplacement n'est plus choisi, et ses coordonnées copiées ne valent plus.
-      copieFaite = false; majEtapes();
-      reportBlock.style.display = 'none';
-      masquerCoordonnees(null);   // v2.33
-      majBoutonDN(null);          // v2.45
-      boatBlock.style.display = 'none';
+      // Le point précédent a été effacé plus haut, avant le test terre / mer.
       hint.textContent = '';
       popup.classList.remove('info', 'alerte');
       popup.classList.add('visible');

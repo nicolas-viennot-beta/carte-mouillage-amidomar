@@ -19,11 +19,16 @@ fonctionnalité correspondante a réellement disparu.
 `harness_integrite.js` (§6), `test_recherche_gps.js` (§10.1 à 4bis),
 `test_interface_chromium.js` (§10.5 à 9bis, Playwright requis),
 `test_donnees_aot.py` (§16), `test_regles_locales.js` et
-`test_regles_locales_chromium.js` (§17), `test_fond_recherche_chromium.js` (§2 et §18, v2.36), `test_habitats_chromium.js` (§20, v2.39), `test_faune_chromium.js` (§20 bis, v2.43), `test_vue_detail_chromium.js` (§22, v2.44), `test_outils_carte_chromium.js` (§24, refait en v2.52), `stub.js` et `tirage_aot.js`. Leur `README.md`
+`test_regles_locales_chromium.js` (§17), `test_fond_recherche_chromium.js` (§2 et §18, v2.36), `test_habitats_chromium.js` (§20, v2.39), `test_faune_chromium.js` (§20 bis, v2.43), `test_vue_detail_chromium.js` (§22, v2.44), `test_outils_carte_chromium.js` (§24, refait en v2.52), `test_terre_chromium.js` (§26, v2.54), `stub.js` et `tirage_aot.js`. Leur `README.md`
 dit ce qu'ils ne couvrent pas. **Les réécrire de zéro n'est plus nécessaire** :
 les compléter l'est.
 
-**Dernière exécution : 27 nov. 2026 (v2.53) — couches plus lisibles sur la photo aérienne.**
+**Dernière exécution : 27 nov. 2026 (v2.54) — un clic à terre efface le point précédent.**
+- §6 **OK**, §10 **59/59** Node et **22/22** Chromium, §15 **13/13**, §16 **OK**, §17 + §19 + §21.1 **84/84**, §17.5 **17/17**, §18 **29/29**, §19.2 **9/9**, §20 **25/25**, §20 bis **19/19**, §21.4 **17/17**, §22 **24/24**, §23 **29/29**, §24 **37/37**, §25 **17/17**, **§26 (nouveau) 13/13**. Aucun échec au premier passage, sur le code fusionné avec la v2.53.
+- `test_terre_chromium.js` lancé aussi sur la version d'avant la correction : **5 échecs**, qui reproduisent le défaut vu en ligne (repère restant, position retenue, étape cochée, phrase « hors zone » restante). Il prouve donc la correction.
+- **Vérifié en réel en local** (navigateur intégré, réseau ouvert, Shom réel, fond Aérienne) : Riantec — Stervins, clic dans la zone → bandeau vert, coordonnées, repère ; clic sur les maisons au-dessus → « vous êtes à terre » seul, 0 repère, position vide, étape « en cours », pas de phrase « hors zone » ; nouveau clic dans la zone → bandeau vert et repère reviennent (vérifié avant fusion). Aucune erreur JavaScript.
+
+**Exécution précédente : 27 nov. 2026 (v2.53) — couches plus lisibles sur la photo aérienne.**
 - §6 : **OK**. §10 : **59/59** Node ; Chromium **20/22** au premier passage (§10.7 « 6.622611, 43.267710 », l'aléa connu du harnais), puis **22/22** deux fois de suite. §15 : **13/13**. §16 : **OK**. §17 + §19 + §21.1 : **84/84**, §17.5 **17/17**. §18 : **29/29**. §19.2 : **9/9**. §20 : **25/25**. §20 bis : **19/19**. §21.4 : **17/17**. §22 : **24/24**. §23 : **29/29**. §24 : **37/37**. §25 (nouveau) : **17/17**.
 - **Vérifié en réel en local** (Mac, réseau ouvert, navigateur intégré, 1024 × 768) : Saint-Tropez, vrai clic près d'un mouillage existant, longueur 9 m, profondeur 5 m → « risque de collision », cercle rouge en tirets avec liseré blanc, au-dessus de la zone AOT ; zone AOT bordée de blanc ; ZMEL de Cavalaire hachurée sur l'aplat Natura 2000. Aucune exception JavaScript.
 - **Vérifié en réel sur la version publiée** (27 nov. 2026, commit `9500b84`, navigateur intégré, 1024 × 768, onglet au premier plan) : démarrage en 1,9 s sur Aérienne ; les 8 couches de travail en dernier, `zones_aot-halo` présent, `zmel-fill` hachuré, vignette ZMEL hachurée ; Saint-Tropez, vrai clic près d'un mouillage, 9 m / 5 m → « risque de collision », `conflit = true`, cercle rouge en tirets bordé de blanc ; aucune exception JavaScript.
@@ -3333,3 +3338,29 @@ qui est dessiné en son centre (rien par-dessus). Réécrit pour la v2.52 (37 v�
 
 ### 25.6 Non couvert — à vérifier en réel
 - Le rendu visuel des tirets, liserés et hachures sur les tuiles réelles (harnais réseau coupé) ; le contraste effectif sur une côte claire (sable, rochers).
+
+---
+
+## 26. Un clic à terre efface le point précédent *(v2.54)*
+
+*Pourquoi ce test : jusqu'à la v2.53, la branche « à terre » sortait avant la
+remise à zéro du point précédent — repère, cercle, phrase de masquage et coches
+du guide restaient affichés (constaté sur la version publiée le 27/11/2026).*
+
+Harnais : `tests/test_terre_chromium.js`. Réseau coupé sauf LIMTM simulé. Le
+point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
+à terre est un **vrai clic souris** sur la carte, avec `estSurLEau` forcé à
+`false` et le trait terre-mer du Shom indisponible (comportement prudent).
+
+### 26.1 Point en zone, puis clic à terre
+1. Rechercher `43.2678, 6.6228` (Var, zone 1) → 1 repère, coordonnées visibles, étape « emplacement choisi » cochée.
+2. Clic à terre → `#coords-popup.terre`, message « Attention, vous êtes à terre… » ; **0 repère** ; `position === null` ; `#report-block` masqué ; étape décochée ; source `mon-cercle` vide.
+
+### 26.2 Point hors zone, puis clic à terre
+1. Rechercher `47.50, -3.05` (baie de Quiberon, rattachement 56 simulé) → phrase « … hors des zones autorisées par la DDTM … » visible.
+2. Clic à terre → message « vous êtes à terre » ; `#report-masque` **caché** ; 0 repère.
+3. `pageerror` : 0.
+
+### 26.3 Non couvert par le harnais
+- Le vrai verdict « à terre » (fond de carte et Shom réels) : vérifié en réel à Riantec — Stervins (voir « Dernière exécution »).
+- L'estran reconnu par le Shom comme domaine maritime : chemin inchangé, couvert par les tests réels du §10.
