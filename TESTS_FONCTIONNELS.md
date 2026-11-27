@@ -19,16 +19,21 @@ fonctionnalité correspondante a réellement disparu.
 `harness_integrite.js` (§6), `test_recherche_gps.js` (§10.1 à 4bis),
 `test_interface_chromium.js` (§10.5 à 9bis, Playwright requis),
 `test_donnees_aot.py` (§16), `test_regles_locales.js` et
-`test_regles_locales_chromium.js` (§17), `test_fond_recherche_chromium.js` (§2 et §18, v2.36), `test_habitats_chromium.js` (§20, v2.39), `test_faune_chromium.js` (§20 bis, v2.43), `test_vue_detail_chromium.js` (§22, v2.44), `stub.js` et `tirage_aot.js`. Leur `README.md`
+`test_regles_locales_chromium.js` (§17), `test_fond_recherche_chromium.js` (§2 et §18, v2.36), `test_habitats_chromium.js` (§20, v2.39), `test_faune_chromium.js` (§20 bis, v2.43), `test_vue_detail_chromium.js` (§22, v2.44), `test_outils_carte_chromium.js` (§24, refait en v2.52), `stub.js` et `tirage_aot.js`. Leur `README.md`
 dit ce qu'ils ne couvrent pas. **Les réécrire de zéro n'est plus nécessaire** :
 les compléter l'est.
 
-**Dernière exécution : 27 nov. 2026 (v2.51) — fond Aérienne à l'ouverture.**
+**Dernière exécution : 27 nov. 2026 (v2.52) — boutons de carte façon cartes.gouv.fr, sélecteur de territoires.**
+- §6 (syntaxe, exécution réelle, 0 focus, `rayonEvitage`) : **OK**. §10 : **59/59** Node, **22/22** Chromium. §15 : **13/13**. §16 : **OK**. §17 + §19 + §21.1 : **84/84** Node, §17.5 **17/17**. §18 : **29/29** (adapté : panneau « Fond de carte »). §19.2 : **9/9**. §20 : **25/25**. §20 bis : **19/19**. §21.4 : **17/17**. §22 : **24/24**. §23 : **29/29**. §24 : **37/37** (réécrit pour la v2.52).
+- **Aléa connu, sans lien avec la v2.52** : `test_interface_chromium.js` interroge en vrai le géocodeur de l'IGN ; quand il tarde plus de 6 s, le harnais relit l'ancienne liste et un ou deux contrôles du §10.7 échouent (« virgule ambiguë » ou « inversion »). Constaté le 27/11/2026 sur la v2.51 publiée comme sur la v2.52 (sur 3 passages : v2.51 1 échec, v2.52 2 échecs), puis 22/22 au passage complet ci-dessus. À rendre déterministe (simuler le géocodeur) dans une évolution à part.
+- **Vérifié en réel en local** (Mac, réseau ouvert, navigateur intégré de l'app Claude, 800 px puis 375 × 812) : ouverture sur la photo aérienne, `sourcesFond` = `Ortho IGN, plan_ign`, pastille « 9 » ; panneaux Couches, Fond de carte et Territoires ouverts au clic ; Guadeloupe → recadrage et message « 🚧 En construction » ; recherche « 47.6945, -3.3480 » (rade de Lorient) → panneau complet (règles locales 56, vigilance, profondeur), bouton des territoires toujours visible ; aucune exception JavaScript, aucune alerte « Fond de carte indisponible ». **Non vérifié dans ce navigateur** : le plein écran (refusé par le navigateur intégré ; vérifié dans Playwright, §24.3). Reste à vérifier sur la version publiée.
+
+**Exécution précédente : 27 nov. 2026 (v2.51) — fond Aérienne à l'ouverture.**
 - §6 (syntaxe, exécution réelle, 0 focus, `rayonEvitage`) : **OK**. §10 : **59/59** Node, **22/22** Chromium. §15 : **13/13**. §16 : **OK**. §17 + §19 + §21.1 : **84/84** Node, §17.5 **17/17**. §18 : **28/28** (adapté : Aérienne cochée au chargement, bascule Aérienne → Simple → Aérienne). §19.2 : **9/9**. §20 : **25/25**. §20 bis : **19/19**. §21.4 : **17/17**. §22 : **24/24**. §23 : **29/29**. §24 : **13/13**.
 - **Vérifié en réel en local** (Mac, réseau ouvert, navigateur intégré de l'app Claude) : à l'ouverture, orthophoto affichée, `fondActuel = aerial`, `sourcesFond` = `Ortho IGN, plan_ign`, pas d'alerte « Fond de carte indisponible ». Gâvres au zoom 15 : couches dessinées sur la photo ; clic en mer → popup complet (règles locales 56, ZNIEFF, profondeur Shom) ; clic dans le bourg → « vous êtes à terre » (carte fantôme). Aucune exception JavaScript (seuls des 404 de tuiles WMTS, déjà connus). **Constat** : au large (47.62, -3.80, zoom 14), tuiles orthophoto blanches — hors emprise IGN. Reste à vérifier sur la version publiée.
 - **Vérifié en réel sur la version publiée** (27 nov. 2026, commit `f120a2f`, navigateur intégré de l'app Claude, 800 × 842) : `FOND_DEFAUT = aerial`, Aérienne cochée, `sourcesFond` = `Ortho IGN, plan_ign` ; démarrage en **1,2 s** (v2.50 servie en local : 0,8 s) ; Gâvres zoom 15 : orthophoto et couches dessinées ; clic en mer → popup complet (règles locales 56, ZNIEFF) ; clic dans le bourg → « vous êtes à terre » ; aucune exception JavaScript. **Constat** : ouverte dans un onglet en arrière-plan, la carte ne démarre qu'une fois l'onglet affiché (le navigateur suspend le rendu) — sans effet pour un usager qui regarde la page.
 
-**Exécution précédente : 20 nov. 2026 (v2.50) — Morbihan réduit à 8 zones sur réponses de la DDTM 56.**
+**Exécution antérieure : 20 nov. 2026 (v2.50) — Morbihan réduit à 8 zones sur réponses de la DDTM 56.**
 - §6 **OK**, §10 **59/59** Node et **22/22** Chromium, §16 **OK**, §17 + §19 + §21.1 **84/84** (12 tests ajoutés ou revus pour le Morbihan), §17.5 **17/17**, §15 **13/13**, §18 **27/27**, §19.2 **9/9**, §20 **25/25**, §20 bis **19/19**, §21.4 **17/17**, §22 **24/24**, §23 **29/29**, §24 **13/13**. Aucun échec, aucun aléa au premier passage.
 - **Vérifié en réel en local** (navigateur intégré, réseau ouvert) : fichier servi à 65 zones dont 8 du 56 ; en rade de Lorient, 7 polygones dessinés (Lorient, Lanester ×2, Riantec ×4), plus de Kersabu ; aucun polygone du 56 à Belle-Île ; aucune erreur JavaScript (sept réponses 404 de ressources distantes, sans lien avec les zones).
 - **Vérifié en réel sur la version publiée** (20 nov. 2026, commit `001bf9f`, navigateur intégré, rattachement Shom réel) : fichiers servis à jour (65 zones dont 8 du 56 sur Lorient, Lanester, Riantec, Hœdic ; fiche 56 sans « avant-arrière » ; table des communes sans Sauzon) ; clic à Gâvres sur l'ancienne zone de Kersabu (47.70175, -3.32268) → « Emplacement rattaché à : Morbihan (56) », bandeau « Nouvelle demande d'autorisation impossible dans cette zone », carte « uniquement dans certaines zones autorisées », bloc « À reporter » masqué, plus de polygone orange. Non rejoué en ligne : clic dans Stervins (carte verte), couvert par le harnais Chromium.
@@ -722,7 +727,7 @@ la v2.17 (inversion de la charge de la preuve et garde-fou de couverture).*
    - Vérification : lecture du code.
 
 3. **Rendu grisé dans le panneau**
-   - Action : lire le template du panneau « Couches affichées ».
+   - Action : lire le template du panneau « Couches » (« Couches affichées » avant la v2.52).
    - Attendu : pour une entrée `aVenir`, la case est `disabled` et non
      précochée, la classe `layer-item--a-venir` est appliquée, et un
      `<p class="layer-note--a-venir">À venir</p>` suit l'item — pas de
@@ -730,7 +735,7 @@ la v2.17 (inversion de la charge de la preuve et garde-fou de couverture).*
    - Vérification : lecture du code.
 
 4. **Test visuel : légende**
-   - Action : ouvrir le panneau « Couches affichées ».
+   - Action : ouvrir le panneau « Couches » (bouton pile, v2.52).
    - Attendu : une seule ligne « Zone de baignade / zone
      réglementaire » apparaît grisée, case décochée et désactivée, avec la
      mention « À VENIR » en dessous ; aucun ✓/✗/○/≈ n'apparaît pour cette
@@ -764,7 +769,7 @@ la v2.17 (inversion de la charge de la preuve et garde-fou de couverture).*
      16 septembre 2026.
 
 6. **Test visuel : PNM/AMP/posidonie cochables**
-   - Action : ouvrir le panneau « Couches affichées », cocher/décocher
+   - Action : ouvrir le panneau « Couches » (bouton pile, v2.52), cocher/décocher
      Parcs naturels marins, Aires marines protégées et les quatre couches
      « Habitats sensibles » *(v2.39)*.
    - Attendu : chaque couche apparaît/disparaît normalement sur la carte,
@@ -836,8 +841,8 @@ la v2.17 (inversion de la charge de la preuve et garde-fou de couverture).*
      mouillage » distinct du popup de coordonnées.
    - Attendu : aucune occurrence. Depuis v2.5, `boatBlock` (injecté dans
      `#coords-popup`) porte le message de proximité, le formulaire et le
-     résultat (voir §5.9ter) ; la colonne de droite ne contient plus que
-     « Couches affichées ».
+     résultat (voir §5.9ter) ; la colonne de droite ne contenait plus que
+     « Couches affichées » (remplacée en v2.52 par les boutons « Fond de carte » et « Couches »).
    - Vérification : lecture du code (`grep`).
 
 2. **Ordre de priorité de la cascade de clic**
@@ -2841,6 +2846,8 @@ déploiement sur la foi des seuls tests du jour.
 
 ### Interface — panneau « Couches affichées » et chevrons
 
+*Section historique : le bandeau repliable a été remplacé en v2.52 par le bouton « Couches » et son panneau — voir §24.2. Le repli des AOT simulées (ci-dessous) reste valable.*
+
 Méthode : rendu réel en **Chromium headless** (Playwright, 1400 × 900) sur un
 serveur statique local servant le dossier `projet/`, puis lecture du DOM et des
 styles calculés. Une vérification de code seule ne suffit pas ici : c'est la
@@ -3000,7 +3007,7 @@ Avec le 83 forcé en `brouillon: false` (`f83pub`) :
 
 ---
 
-## 18. Champ de recherche façon cartes.gouv.fr, picto et fond de carte dans la colonne *(v2.36)*
+## 18. Champ de recherche façon cartes.gouv.fr et panneau « Fond de carte » *(v2.36 ; panneau v2.52)*
 
 Harnais : `tests/test_fond_recherche_chromium.js` (Playwright,
 1440 × 900, serveur statique local). Variable `CHROME` pour désigner un
@@ -3013,12 +3020,13 @@ exécutable Chrome si Playwright n'a pas le sien.
 4. Fond `rgb(238, 238, 238)` ; `box-shadow` contenant `rgb(0, 0, 145) 0px -2px 0px 0px inset`.
 5. Texte 16 px, `rgb(58, 58, 58)` ; placeholder en italique.
 6. Bouton loupe 48 × 48, fond `rgb(0, 0, 145)` ; `::before` (loupe) `rgb(245, 245, 254)`.
-7. À 1440 px puis à **900 px** de large : bord droit du contrôle < bord gauche de `#panels-droite` (jamais de chevauchement).
+7. À 1440 px puis à **900 px** de large : bord droit du contrôle < bord gauche de `#btn-fond` (jamais de chevauchement). *(v2.52 : plus de `#panels-droite`.)*
+8. *(v2.52)* Le champ commence 8 px après le bord droit du « ? » (`#guide-rouvrir`).
    - Vérification : `getBoundingClientRect` et `getComputedStyle`.
 
-### 18.2 Colonne « Couches affichées »
-1. `svg.panel-picto` est le **premier enfant** de `.panel-titre` dans le bandeau.
-2. `.fond-carte` est le **dernier enfant** de `#layer-panel-body`.
+### 18.2 Panneau « Fond de carte » *(v2.52)*
+1. `#fond-panel` caché au chargement ; un clic sur `#btn-fond` l'ouvre.
+2. Titre « Fond de carte », un `[role=radiogroup]`.
 3. Deux `.fond-carte-btn` : `simple` libellé « Simple », `aerial` libellé « Aérienne », chacun avec une vignette (`img[src]`).
 4. *(v2.51)* Au chargement : `aerial` `aria-checked="true"`, `simple` `"false"` ; `fondActuel === FOND_DEFAUT === 'aerial'`.
 5. Aucun `.cartefacile-btn-icon--stack` ni `.cartefacile-ctrl-map-selector-panel` dans le DOM.
@@ -3026,7 +3034,7 @@ exécutable Chrome si Playwright n'a pas le sien.
 ### 18.3 Changer de fond conserve les couches AMIDOMAR
 *Pourquoi ce test : l'ancien `MapSelectorControl` effaçait toutes nos couches
 (constaté sur la v2.35 publiée, 321 → 155 couches).*
-1. Déplier le panneau (il s'ouvre replié), relever les couches dont la source n'est pas dans `sourcesFond` (attendu : > 5 ; 23 couches et 18 sources au 6 nov. 2026).
+1. Ouvrir le panneau « Fond de carte » (fermé au chargement), relever les couches dont la source n'est pas dans `sourcesFond` (attendu : > 5 ; 23 couches et 18 sources au 6 nov. 2026).
 2. *(v2.51 : sens inversé, on part d'Aérienne)* Cliquer « Simple », attendre 2,5 s → **aucune** de ces couches ne manque ; toutes leurs sources présentes ; `layout.visibility` de chacune inchangée ; leur ordre relatif inchangé ; `sourcesFond` ne contient plus que les sources du nouveau fond (`plan_ign`) ; `simple` coché.
 3. Revenir en « Aérienne » → aucune couche perdue.
 4. Focus sur « Simple », flèche → : sélection **et** focus passent sur « Aérienne ».
@@ -3243,29 +3251,50 @@ Dernière exécution : 20 nov. 2026 — 24/24.*
 - **À refaire après toute retouche du formulaire DN** : une clé changée est ignorée sans message.
 - Rendu à 390 px et dans l'iframe d'amidomar.beta.gouv.fr (ouverture du nouvel onglet).
 
-## 24. Boutons de carte en bas à droite *(v2.49)*
+## 24. Boutons de carte façon cartes.gouv.fr *(v2.49 ; refait en v2.52)*
 
 *Harnais : `test_outils_carte_chromium.js` (Playwright). Point 43.045, 6.155 (Var, hors zone),
 Shom LIMTM simulé (83), reste du réseau coupé. Un bouton est « libre » si c'est bien lui
-qui est dessiné en son centre (rien par-dessus). Dernière exécution : 20 nov. 2026 — 13/13.*
+qui est dessiné en son centre (rien par-dessus). Réécrit pour la v2.52 (37 vérifications).*
 
-### 24.1 Ordinateur (1440 × 900)
-1. « ? », géolocalisation et zoom sont dans le coin bas droit, dans cet ordre de haut en bas, au-dessus de l'échelle.
-2. Aucun n'est recouvert, ni avant ni après le clic sur un emplacement (panneau pleine hauteur à gauche).
+### 24.1 Ordinateur (1440 × 900) — place et aspect
+1. Plus de `.maplibregl-ctrl-geolocate`, `.maplibregl-ctrl-compass`, `.maplibregl-ctrl-zoom-in`, ni `#panels-droite`.
+2. `#guide-rouvrir` dans le coin haut gauche, à gauche de la recherche, même bord haut.
+3. `#btn-fond` puis `#btn-couches` dans le coin haut droit, dans cet ordre.
+4. `#btn-plein-ecran` au-dessus de `#btn-zoom-plus`, lui-même au-dessus de `#btn-zoom-moins`, coin bas droit ; l'échelle à leur gauche.
+5. `#btn-territoires` dans le coin bas gauche.
+6. Tous : 48 × 48, fond `rgb(255, 255, 255)`, couleur `rgb(0, 0, 145)`, coins 4 px (zoom : 48 × 48).
+7. Pastille numérique sur `#btn-couches`.
+8. Aucun bouton recouvert, avant et après l'ouverture d'un point ; le panneau du point ne chevauche aucun bouton.
 
-### 24.2 Colonne « Couches affichées »
-1. Dépliée : les boutons passent à sa gauche, aucun n'est recouvert.
-2. Repliée : ils reviennent au bord droit.
+### 24.2 Panneaux
+1. `#btn-couches` → `#layer-panel` à gauche des boutons, bord haut aligné sur `#btn-fond`, bouton en Bleu France (ou sa teinte de survol `#1212FF`) ; les boutons de droite restent libres.
+2. En-tête `rgb(227, 227, 253)`, 48 px, titre « Couches » ; plus de 5 cases à cocher.
+3. `#btn-fond` → `#fond-panel` ouvert, `#layer-panel` refermé.
+4. Échap → panneau refermé, focus sur `#btn-fond`.
 
 ### 24.3 Les boutons répondent
-1. Zoom − : l'échelle change.
-2. « ? » rouvre le guide.
+1. Zoom + puis zoom − : le zoom monte puis redescend d'au moins 0,5.
+2. Plein écran : `document.fullscreenElement` posé, libellé « Quitter le plein écran », `#bandeau` masqué, `#proto` visible ; second clic → sortie.
+3. « ? » rouvre le guide.
 
-### 24.4 Téléphone (390 × 844)
-1. Les boutons sont en haut à gauche : zoom, géolocalisation, « ? ».
-2. Emplacement ouvert : le volet ne recouvre aucun bouton.
-3. Retour à l'écran large : ils retournent en bas à droite.
+### 24.4 Sélecteur de territoires
+1. 8 boutons dans l'ordre France hexagonale, Corse, Guadeloupe, Martinique, Guyane, La Réunion, Saint-Pierre-et-Miquelon, Mayotte, chacun avec une silhouette (`path[d]` non vide).
+2. Le panneau s'ouvre à droite du bouton, bord bas aligné.
+3. Guadeloupe → centre de la carte dans l'emprise, panneau refermé, message « 🚧 En construction : AMIDOMAR n'est pas encore disponible dans ce territoire. »
+4. Martinique, Guyane, La Réunion, Saint-Pierre-et-Miquelon, Mayotte → recadrées, message affiché.
+5. La croix referme le message.
+6. Corse, puis France hexagonale (après un territoire d'outre-mer) → recadrées, **pas** de message.
 
-### 24.5 Non couvert — à vérifier en réel
-- Téléphone réel, y compris en paysage.
-- Un écran d'ordinateur bas (moins de 700 px de haut) : la colonne dépliée et les boutons.
+### 24.5 Téléphone (390 × 844)
+1. Colonne en haut à droite, dans l'ordre : fond, couches, territoires, plein écran, zoom + / −.
+2. « ? » en haut à gauche ; la recherche s'arrête avant la colonne.
+3. Point ouvert : le volet ne recouvre aucun bouton.
+4. Couches puis territoires : un seul panneau ouvert.
+5. Retour à l'écran large : territoires en bas à gauche, zoom en bas à droite, rien de recouvert.
+
+### 24.6 Non couvert — à vérifier en réel
+- Téléphone réel, y compris en paysage ; plein écran sur Android (absent sur iPhone, normal).
+- Carte embarquée en iframe : le bouton plein écran n'apparaît que si la page hôte l'autorise (`allowfullscreen`).
+- Rendu réel des tuiles sur les territoires d'outre-mer (fonds IGN, couches nationales).
+

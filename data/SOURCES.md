@@ -1729,3 +1729,11 @@ reprise dans ce fichier.
 - « Ria d'Étel (commune à confirmer) » : pas de commune, rien d'envoyé.
 - **Essai écarté** (arbitrage de Nicolas du 19/11/2026, « zones seulement ») : interroger `geo.api.gouv.fr/communes?lat=…&lon=…` au clic. Réponses en mer le 19/11/2026 : golfe du Morbihan → Île-aux-Moines, large de Port-Cros → Hyères, rade de Brest → **rien**. Couverture partielle, et un point de baie peut tomber sur la commune d'en face. Aucune source fiable de lieu-dit en mer.
 - Licence : données de l'API Géo (DINUM), Licence Ouverte 2.0.
+
+## 18. Silhouettes et emprises des territoires — IGN Admin Express (v2.52, 27 novembre 2026)
+
+- **Usage** : relevé **une fois, hors ligne** — la carte n'interroge aucun service. Sert au sélecteur de territoires (bouton France en bas à gauche) : silhouette de chaque territoire dans la grille et emprise (`bbox`) pour recadrer la carte. Constante `TERRITOIRES` dans `index.html` (environ 20 ko).
+- **Sources** : IGN **Admin Express COG, édition 2018**, Licence Ouverte. Départements (France hexagonale, Corse, Guadeloupe, Martinique, Guyane, La Réunion, Mayotte) via le jeu `france-geojson` (fichier `departements-avec-outre-mer.geojson`, téléchargé le 27/11/2026, 3,7 Mo ; outre-mer à sa vraie position) ; Saint-Pierre-et-Miquelon via `https://geo.api.gouv.fr/communes?codeDepartement=975&fields=nom,contour&format=geojson&geometry=contour` (l'API ne donne pas de contour au niveau du département : `departements/971?geometry=contour` renvoie seulement nom et code, constaté le 27/11/2026).
+- **Traitement** : contours extérieurs seuls, projection plate corrigée de la latitude, mise à l'échelle dans une vignette de 40 × 40, îlots de moins de 0,15 px² retirés, simplification Douglas-Peucker (0,6 px pour l'hexagone, 0,25 px ailleurs). Script conservé hors dépôt (scratchpad de la session du 27/11/2026) : à refaire si un contour doit changer.
+- **Précision** : décorative. Les emprises viennent des contours **non simplifiés** (degrés, 3 décimales). Le contour de l'hexagone est fait des 94 départements tracés ensemble ; le picto du bouton n'en garde que le bord extérieur (tracé épais rempli de blanc).
+- **Écartés** : les silhouettes de cartes.gouv.fr (intégrées à leur code, licence non vérifiée).

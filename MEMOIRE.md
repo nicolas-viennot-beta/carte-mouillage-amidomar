@@ -235,3 +235,12 @@
   (pas des 404) — la mer paraît blanche. Les couches en tuiles (Natura,
   APB, ZNIEFF…) reçoivent leur couleur du serveur : aucun motif ni couleur
   ne peut y être changé côté carte, seulement l'opacité.
+- **27/11/2026** — Boutons de carte façon cartes.gouv.fr (v2.52), validés
+  par Nicolas sur une capture annotée. Pièges : (1) les règles de survol de
+  MapLibre (`.maplibregl-ctrl button:not(:disabled):hover`) écrasent la
+  couleur d'un bouton maison posé dans un coin de carte — préfixer nos
+  règles par `#map-wrap` ; (2) le panneau du point, calé en bas à gauche,
+  recouvrait le bouton des territoires — il commence désormais à 66 px du
+  bord ; (3) le navigateur intégré de l'app Claude refuse le plein écran,
+  le vérifier dans Playwright (qui l'accepte). Les silhouettes des
+  territoires viennent d'IGN Admin Express (Licence ouverte), embarquées.

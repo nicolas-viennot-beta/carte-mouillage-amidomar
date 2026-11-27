@@ -82,9 +82,11 @@
          voir `degagerPointSousPopup`.
          Sous 700px de large, le popup reprend toute la largeur disponible —
          l'aligner à gauche n'aurait plus de sens, il n'y a pas d'ailleurs. */
-      #coords-popup { position:fixed; bottom:40px; left:16px; background:#fff;
+      /* v2.52 : à droite de la colonne de boutons de gauche (territoires),
+         comme les panneaux de cartes.gouv.fr — 66 px au lieu de 16 px. */
+      #coords-popup { position:fixed; bottom:40px; left:66px; background:#fff;
                       border-radius:8px; padding:8px 16px 10px; box-shadow:0 2px 12px rgba(0,0,0,.25);
-                      font-size:14px; z-index:1000; width:min(420px, calc(100% - 32px));
+                      font-size:14px; z-index:1000; width:min(420px, calc(100% - 82px));
                       max-height:var(--panneau-hauteur-max, calc(100% - 80px)); overflow-y:auto;
                       opacity:0; transition:opacity .2s; pointer-events:none; box-sizing:border-box; }
       @media (max-width:700px) {
@@ -212,7 +214,7 @@
          l'a laisse. Tout le contenu est masque sauf la barre et les actions. */
       #coords-popup.reduit { display:flex; align-items:center; gap:6px;
                              padding:4px 8px 4px 12px; width:auto;
-                             max-width:min(420px, calc(100% - 32px)); overflow:visible; }
+                             max-width:min(420px, calc(100% - 82px)); overflow:visible; }
       #coords-popup.reduit > *:not(#coords-resume):not(#coords-actions) { display:none !important; }
       /* Filet séparateur : sans lui, le chevron de la barre et le bouton
          destructeur se lisent comme un seul groupe, alors qu'ils font deux
@@ -538,53 +540,127 @@
       .dn-commencer[hidden], .dn-commencer-note[hidden] { display:none; }
       .dn-commencer-note { margin:4px 0 0; font-size:11px; color:#595959; text-align:center; }
 
-      /* ---------- Panneaux latéraux ----------
-         Deux zones de sens opposé. À gauche la demande de l'usager ; à droite
-         la machinerie de la carte. Le bord droit d'une carte est universellement
-         la zone des outils : y poser une consigne la fait lire comme un widget. */
-      .colonne { position:absolute; top:10px; right:10px; width:272px; z-index:500;
-                 display:flex; flex-direction:column; gap:8px;
-                 max-height:calc(100% - 20px); overflow-y:auto;
-                 scrollbar-width:thin; }
-      @media (max-width:1100px) { .colonne { width:248px; } }
-      .side-panel { background:#fff; border-radius:8px; box-shadow:0 2px 12px rgba(0,0,0,.2);
-                    font-size:13px; overflow:hidden; flex-shrink:0; }
-      .panel-header { background:#003189; color:#fff; padding:8px 10px 8px 14px; font-weight:700; font-size:13px;
-                      cursor:pointer; display:flex; justify-content:space-between; align-items:center;
-                      gap:8px; user-select:none; }
-      /* v2.32 : le chevron etait un caractere de 13 px pose sur du bleu fonce.
-         Il ne se lisait pas comme une commande, et rien n'annoncait que le
-         bandeau se deplie. Depuis que le panneau s'ouvre REPLIE, c'est la seule
-         affordance qui reste : il devient une cible dessinee de 24 px, cadre
-         clair, a l'echelle d'une puce de bouton DSFR. */
-      .panel-header .panel-chevron { flex-shrink:0; display:inline-flex; align-items:center;
-                      justify-content:center; width:24px; height:24px; border-radius:4px;
-                      background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.7);
-                      font-size:14px; line-height:1; }
-      .panel-header:hover .panel-chevron { background:rgba(255,255,255,.34); }
-      /* Le bandeau est devenu un bouton atteignable au clavier : il lui faut
-         l'anneau de focus du DSFR, comme aux commandes du panneau de gauche. */
-      .panel-header:focus-visible { outline:2px solid #0a76f6; outline-offset:2px; }
-      .panel-body { padding:10px 14px; }
-      /* v2.36 : le picto « Cartes » (pile de calques, celui de l'ancien
-         sélecteur de fond) passe dans le bandeau, à gauche du titre. */
-      .panel-titre { display:inline-flex; align-items:center; gap:8px; min-width:0; }
-      .panel-picto { width:18px; height:18px; flex-shrink:0; display:block; }
+      /* ---------- Boutons et panneaux de carte, façon cartes.gouv.fr (v2.52) ----------
+         Mesures relevées le 27/11/2026 sur cartes.gouv.fr/explorer-les-cartes :
+         boutons carrés de 48 px, fond blanc, picto 24 px Bleu France #000091,
+         coins de 4 px, ombre 0 1px 3px rgba(0,0,18,.16). Le bouton dont le
+         panneau est ouvert passe en plein Bleu France, picto #F5F5FE. Les
+         boutons d'un même groupe (zoom + / −) sont collés, séparés d'un filet.
+         Pictos : ceux de cartes.gouv.fr (jeu d'icônes du DSFR, Remix Icon,
+         licence Apache 2.0), recopiés en SVG dans le code — aucun chargement. */
+      #map-wrap .maplibregl-ctrl.amd-ctrl { margin:10px 10px 0; display:flex; flex-direction:column;
+        align-items:flex-end; gap:8px; background:none; box-shadow:none; border-radius:0; clear:both; }
+      #map-wrap .amd-ctrl .maplibregl-ctrl.amd-ctrl { margin:0; }
+      .amd-groupe { display:flex; flex-direction:column; box-shadow:0 1px 3px rgba(0,0,18,.16);
+                    border-radius:4px; }
+      .amd-btn { position:relative; display:flex; align-items:center; justify-content:center;
+                 width:48px; height:48px; padding:0; margin:0; border:none; border-radius:4px;
+                 background:#fff; color:#000091; cursor:pointer; font-family:inherit;
+                 box-shadow:0 1px 3px rgba(0,0,18,.16); }
+      .amd-groupe .amd-btn { box-shadow:none; border-radius:0; }
+      .amd-groupe .amd-btn:first-child { border-radius:4px 4px 0 0; }
+      .amd-groupe .amd-btn:last-child  { border-radius:0 0 4px 4px; }
+      .amd-groupe .amd-btn + .amd-btn { border-top:1px solid #ddd; }
+      .amd-btn svg { width:24px; height:24px; display:block; fill:currentColor; }
+      #map-wrap .amd-btn:not(:disabled):hover { background:#f6f6f6; }
+      #map-wrap .amd-btn[aria-expanded="true"] { background:#000091; color:#f5f5fe; }
+      #map-wrap .amd-btn[aria-expanded="true"]:not(:disabled):hover { background:#1212ff; }
+      .amd-btn:disabled { color:#929292; cursor:default; background:#fff; }
+      .amd-btn:focus-visible { outline:2px solid #0a76f6; outline-offset:2px; z-index:1; }
+      /* Pastille du nombre de couches affichées, comme sur cartes.gouv.fr. */
+      .amd-pastille { position:absolute; right:-5px; bottom:-5px; min-width:20px; height:20px;
+                      box-sizing:border-box; padding:0 5px; border-radius:10px; background:#000091;
+                      color:#fff; border:2px solid #fff; font-size:11px; font-weight:700; line-height:16px;
+                      text-align:center; pointer-events:none; }
+      .amd-btn[aria-expanded="true"] .amd-pastille { background:#fff; color:#000091; border-color:#000091; }
+      /* Coins de carte : le « ? » se range à gauche de la recherche, sur la
+         même ligne ; l'échelle se range à gauche du zoom, en bas. */
+      #map-wrap .maplibregl-ctrl-top-left { display:flex; align-items:flex-start; }
+      #map-wrap .maplibregl-ctrl-top-left > .maplibregl-ctrl { margin:10px 0 0 10px; }
+      #map-wrap .maplibregl-ctrl-top-left > .amd-ctrl + .maplibregl-ctrl { margin-left:8px; }
+      #map-wrap .maplibregl-ctrl-bottom-right .amd-ctrl { margin:0 10px 10px 0; flex-direction:row;
+        align-items:flex-end; }
+      .amd-colonne { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+      #map-wrap .amd-ctrl .maplibregl-ctrl-scale { margin:0; }
+      /* L'attribution court sur toute la largeur en bas : le bouton des
+         territoires se pose au-dessus (hauteur mesurée, voir suivreAttribution). */
+      #map-wrap .maplibregl-ctrl-bottom-left .amd-ctrl { margin:0 0 calc(var(--amd-attrib-h, 0px) + 10px) 10px; }
 
-      /* ---------- Fond de carte (v2.36) ----------
-         Les fonds Simple et Aérienne quittent le bouton flottant en bas à
-         gauche pour le bas de la colonne « Couches affichées » : tout ce qui
-         règle l'affichage de la carte est au même endroit. Vignettes au
-         format du sélecteur de cartes.gouv.fr. */
-      .fond-carte { margin-top:12px; padding-top:10px; border-top:1px solid #e5e5e5; }
-      .fond-liste { display:flex; gap:8px; }
-      .fond-carte-btn { flex:1; display:flex; flex-direction:column; align-items:stretch; gap:4px;
-                        padding:4px; margin:0; background:#fff; border:1px solid #ddd; border-radius:4px;
-                        cursor:pointer; font-family:inherit; font-size:12px; color:#3a3a3a; text-align:center; }
-      .fond-carte-btn img { display:block; width:100%; height:52px; object-fit:cover; border-radius:2px; }
+      /* Panneaux ouverts par les boutons : à gauche des boutons de droite, à
+         droite du bouton des territoires. En-tête bleu clair #E3E3FD de 48 px
+         (picto, titre, croix), corps blanc qui défile, coins droits, ombre
+         0 3px 9px rgba(0,0,18,.16) — repris de cartes.gouv.fr. */
+      .amd-panneau { position:absolute; z-index:600; width:340px; max-width:calc(100% - 86px);
+                     max-height:calc(100% - 20px); display:flex; flex-direction:column;
+                     background:#fff; box-shadow:0 3px 9px rgba(0,0,18,.16); font-size:13px; }
+      .amd-panneau[hidden] { display:none; }
+      .amd-panneau--droite { top:10px; right:66px; }
+      .amd-panneau--gauche { bottom:10px; left:66px; }
+      .amd-panneau-tete { flex-shrink:0; display:flex; align-items:center; gap:8px; height:48px;
+                          box-sizing:border-box; padding:8px 8px 8px 12px; background:#e3e3fd; color:#000091; }
+      .amd-panneau-tete svg { width:16px; height:16px; fill:currentColor; flex-shrink:0; }
+      .amd-panneau-titre { flex:1; margin:0; font-size:16px; font-weight:400; line-height:24px; }
+      .amd-panneau-fermer { width:32px; height:32px; padding:0; border:none; background:none;
+                            color:#000091; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+      .amd-panneau-fermer svg { width:16px; height:16px; }
+      .amd-panneau-fermer:hover { background:rgba(0,0,145,.08); }
+      .amd-panneau-fermer:focus-visible { outline:2px solid #0a76f6; outline-offset:2px; }
+      .amd-panneau-corps { overflow-y:auto; padding:12px 16px 14px; scrollbar-width:thin; }
+
+      /* ---------- Fond de carte (v2.36, liste façon cartes.gouv.fr en v2.52) ----------
+         Une ligne par fond : vignette, nom, coche du fond actif. */
+      .fond-liste { display:flex; flex-direction:column; gap:8px; }
+      .fond-carte-btn { display:flex; align-items:center; gap:12px; width:100%; padding:6px 8px;
+                        margin:0; background:#fff; border:1px solid #ddd; border-radius:4px;
+                        cursor:pointer; font-family:inherit; font-size:14px; color:#3a3a3a; text-align:left; }
+      .fond-carte-btn img { display:block; width:48px; height:48px; object-fit:cover; border-radius:2px; flex-shrink:0; }
+      .fond-carte-btn span { flex:1; }
       .fond-carte-btn:hover { border-color:#000091; }
-      .fond-carte-btn[aria-checked="true"] { border:2px solid #000091; padding:3px; color:#000091; font-weight:700; }
+      .fond-carte-btn[aria-checked="true"] { border:2px solid #000091; padding:5px 7px; color:#000091; font-weight:700; }
+      .fond-carte-btn[aria-checked="true"]::after { content:'✓'; font-size:16px; }
       .fond-carte-btn:focus-visible { outline:2px solid #0a76f6; outline-offset:2px; }
+
+      /* ---------- Sélecteur de territoires (v2.52) ----------
+         Grille de silhouettes, comme cartes.gouv.fr. Contours IGN Admin
+         Express (Licence ouverte), simplifiés pour une vignette de 40 px. */
+      .territoires { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+      .territoire-btn { display:flex; flex-direction:column; align-items:center; gap:6px;
+                        padding:10px 4px 8px; margin:0; background:#fff; border:1px solid #ddd;
+                        border-radius:4px; cursor:pointer; font-family:inherit; font-size:12.5px;
+                        line-height:1.25; color:#161616; text-align:center; }
+      .territoire-btn svg { width:44px; height:44px; fill:#000091; stroke:#000091; stroke-width:.5;
+                            stroke-linejoin:round; }
+      .territoire-btn:hover { border-color:#000091; background:#f5f5fe; }
+      .territoire-btn:focus-visible { outline:2px solid #0a76f6; outline-offset:2px; }
+      /* Message « en construction » d'un territoire d'outre-mer : sous la
+         recherche, au centre, refermable. */
+      #territoire-message { position:absolute; z-index:550; top:68px; left:50%; transform:translateX(-50%);
+                            width:max-content; max-width:min(460px, calc(100% - 32px)); box-sizing:border-box;
+                            display:flex; align-items:flex-start; gap:8px; padding:10px 8px 10px 14px;
+                            background:#fff; border-left:4px solid #b34000; border-radius:4px;
+                            box-shadow:0 3px 9px rgba(0,0,18,.16); font-size:14px; line-height:1.45; color:#161616; }
+      #territoire-message[hidden] { display:none; }
+      #territoire-message p { margin:2px 0; flex:1; }
+      #territoire-message button { flex-shrink:0; width:28px; height:28px; padding:0; border:none;
+                                   background:none; color:#3a3a3a; font-size:20px; line-height:1; cursor:pointer; }
+      #territoire-message button:focus-visible { outline:2px solid #0a76f6; outline-offset:2px; }
+
+      /* Plein écran : le bandeau RF s'efface, la mention de prototype reste. */
+      :fullscreen #bandeau { display:none; }
+
+      /* Téléphone : les boutons du bas rejoignent la colonne de droite (le
+         volet du point occupe le bas de l'écran) et passent à 40 px. */
+      @media (max-width:700px) {
+        .amd-btn { width:40px; height:40px; }
+        .amd-btn svg { width:20px; height:20px; }
+        #map-wrap .maplibregl-ctrl.amd-ctrl { margin:8px 8px 0; }
+        #map-wrap .maplibregl-ctrl-top-left > .maplibregl-ctrl { margin:8px 0 0 8px; }
+        .amd-panneau { width:auto; max-width:none; }
+        .amd-panneau--droite { top:8px; right:56px; left:8px; }
+        .amd-panneau--gauche { top:8px; bottom:auto; right:56px; left:8px; }
+        .territoires { grid-template-columns:repeat(2, 1fr); }
+        #territoire-message { top:58px; }
+      }
 
       .layer-group-title { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em;
                            color:#666; margin:10px 0 4px; }
@@ -662,10 +738,12 @@
          carte-facile directement dans #map (z-index 10), hors du contrôle. */
       #map-wrap [id^="cartefacile-search-results"] { z-index:1001; }
       #map-wrap .maplibregl-ctrl-group.cartefacile-ctrl-search {
-        width:min(545px, max(240px, calc(100vw - 312px))); max-width:none;
+        width:min(545px, calc(100vw - 140px)); max-width:none;
         background:#eee; border-radius:4px 4px 0 0; box-shadow:inset 0 -2px 0 0 #000091; }
-      @media (max-width:1100px) {
-        #map-wrap .maplibregl-ctrl-group.cartefacile-ctrl-search { width:min(545px, max(240px, calc(100vw - 288px))); }
+      /* v2.52 : plus de colonne de droite permanente — la recherche ne laisse
+         place qu'aux boutons : « ? » à gauche, colonne de boutons à droite. */
+      @media (max-width:700px) {
+        #map-wrap .maplibregl-ctrl-group.cartefacile-ctrl-search { width:calc(100vw - 116px); }
       }
       #map-wrap .cartefacile-ctrl-search__field { border-right:none; }
       #map-wrap .cartefacile-ctrl-search__input { height:48px; box-sizing:border-box;
@@ -740,13 +818,8 @@
       #guide-commencer:hover { background:#1212ff; }
       /* Bouton de réouverture : sans lui, la marche à suivre serait perdue
          dès la première fermeture. */
-      /* v2.49 : le « ? » est un contrôle de carte comme le zoom (groupe
-         maplibregl-ctrl-group, qui porte le fond et l'ombre) : il suit les
-         autres boutons là où ils sont rangés (voir placerOutilsCarte). */
-      #guide-rouvrir { display:block; width:29px; height:29px;
-                       border:none; border-radius:4px; background:#fff; color:#003189;
-                       font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
-      #guide-rouvrir:hover { background:#f0f4ff; }
+      /* v2.52 : le « ? » est un bouton de carte de 48 px (.amd-btn), à
+         gauche de la recherche, à la place du bouton menu de cartes.gouv.fr. */
 
       /* ---------- Modale ports et ZMEL ---------- */
       #modale { position:fixed; inset:0; z-index:3000; display:none;
@@ -1579,22 +1652,224 @@
     map.addControl(new CarteFacile.SearchControl({
       providers: [GpsGeocoder, CarteFacile.GeopfGeocoder]
     }), 'top-left');
-    // v2.49 : appelé quand la colonne des couches se plie ou se déplie, une
-    // fois les boutons de carte rangés (voir placerOutilsCarte). Déclaré ici,
-    // avant replier(), pour éviter tout accès anticipé (piège TDZ du 16/09).
-    let surColonneDepliee = null;
-    const ctrlNavigation = new maplibregl.NavigationControl;
-    const ctrlLocalisation = new maplibregl.GeolocateControl;
-    map.addControl(ctrlNavigation, 'top-left');
-    map.addControl(ctrlLocalisation, 'top-left');
-    /* v2.36 : plus de CarteFacile.MapSelectorControl en bas à gauche. Le choix
-       du fond est en bas de la colonne « Couches affichées » (voir changerFond).
-       Le contrôle d'origine appelait map.setStyle() sans rien conserver :
-       changer de fond effaçait toutes les couches AMIDOMAR (AOT, ports, ZMEL,
-       zonages) jusqu'au rechargement de la page. */
-    map.addControl(new maplibregl.ScaleControl, 'bottom-right');
+    /* v2.36 : plus de CarteFacile.MapSelectorControl. Le contrôle d'origine
+       appelait map.setStyle() sans rien conserver : changer de fond effaçait
+       toutes les couches AMIDOMAR jusqu'au rechargement (voir changerFond).
+       v2.52 : zoom, plein écran, échelle et autres boutons de carte plus bas,
+       après `wrap` (voir « Boutons de carte, façon cartes.gouv.fr »). */
 
     const wrap = document.getElementById('map-wrap');
+
+    // Téléphone (≤ 700 px) : le volet du point occupe le bas de l'écran.
+    const ECRAN_TELEPHONE = window.matchMedia ? window.matchMedia('(max-width:700px)') : { matches:false };
+
+    /* ---------- Boutons de carte, façon cartes.gouv.fr (v2.52) ----------
+       Décision de Nicolas du 27/11/2026 : reprendre l'ergonomie de
+       cartes.gouv.fr/explorer-les-cartes. Cinq emplacements :
+       - en haut à gauche, le « ? » (revoir le guide) à gauche de la recherche ;
+       - en haut à droite, « Fond de carte » et « Couches », qui ouvrent chacun
+         un panneau à leur gauche (remplacent le bandeau « Couches affichées ») ;
+       - en bas à droite, plein écran au-dessus du zoom + / −, l'échelle à gauche ;
+       - en bas à gauche, le sélecteur de territoires.
+       « Me localiser » et la boussole sont retirés. Les boutons sont dessinés
+       ici plutôt que restylés depuis ceux de MapLibre : un seul gabarit
+       (.amd-btn) pour tous, aux mesures de cartes.gouv.fr. */
+    const PICTOS = {
+      aide:      'M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10m0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16m-1-5h2v2h-2zm2-1.645V14h-2v-1.5a1 1 0 0 1 1-1 1.5 1.5 0 1 0-1.471-1.794l-1.962-.393A3.501 3.501 0 1 1 13 13.355',
+      fond:      'm2 5 7-3 6 3 6.303-2.701a.5.5 0 0 1 .697.46V19l-7 3-6-3-6.303 2.701a.5.5 0 0 1-.697-.46zm14 14.395 4-1.714V5.033l-4 1.714zm-2-.131V6.736l-4-2v12.528zm-6-2.011V4.605L4 6.319v12.648z',
+      couches:   'm20.084 15.2 1.202.721a.5.5 0 0 1 0 .858l-8.771 5.262a1 1 0 0 1-1.03 0l-8.77-5.262a.5.5 0 0 1 0-.858l1.202-.721L12 20.05zm0-4.7 1.202.721a.5.5 0 0 1 0 .858L12 17.649l-9.285-5.57a.5.5 0 0 1 0-.858l1.202-.721L12 15.35zm-7.57-9.191 8.772 5.262a.5.5 0 0 1 0 .858L12 12.999 2.715 7.43a.5.5 0 0 1 0-.858l8.77-5.262a1 1 0 0 1 1.03 0M12 3.332 5.887 7 12 10.668 18.113 7z',
+      pleinEcran:'M8 3v2H4v4H2V3zM2 21v-6h2v4h4v2zm20 0h-6v-2h4v-4h2zm0-12h-2V5h-4V3h6z',
+      quitterPE: 'M18 7h4v2h-6V3h2zM8 9H2V7h4V3h2zm10 8v4h-2v-6h6v2zM8 15v6H6v-4H2v-2z',
+      plus:      'M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2z',
+      moins:     'M5 11h14v2H5z',
+      fermer:    'm12 10.586 4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z'
+    };
+    const svgPicto = (cle, vb) => `<svg viewBox="${vb || '0 0 24 24'}" aria-hidden="true" focusable="false"><path d="${PICTOS[cle]}"/></svg>`;
+
+    /* Silhouettes : contours IGN Admin Express COG 2018 (Licence ouverte),
+       via france-geojson pour les départements et geo.api.gouv.fr pour
+       Saint-Pierre-et-Miquelon ; simplifiés pour une vignette de 40 px
+       (viewBox 0 0 40 40). bbox = [ouest, sud, est, nord], sert au recadrage. */
+    const TERRITOIRES = [
+      { cle:'hexagone', nom:'France hexagonale', outremer:false, bbox:[-5.14, 42.333, 8.233, 51.089],
+        d:'M28.7 22.1L29.1 20.8L29.8 20.8L30.6 21.8L31.0 21.4L31.6 21.8L32.2 21.2L32.4 21.4L31.5 22.4L31.4 23.8L31.0 24.3L30.2 23.2L29.9 23.7L29.1 23.5L28.6 23.0ZM24.4 7.0L26.6 6.9L27.3 7.5L27.2 8.1L26.7 8.6L26.7 9.6L26.1 9.4L25.6 9.8L25.9 10.4L25.6 10.4L25.7 11.0L25.2 11.6L23.8 10.1L24.4 9.3L24.1 7.7ZM24.0 19.7L25.1 20.2L25.6 19.8L25.9 20.7L26.6 21.0L26.6 21.5L26.0 21.8L26.1 22.8L25.8 23.1L25.0 22.5L24.0 22.4L23.7 21.8L22.8 22.3L22.0 21.4L22.1 20.8L22.9 20.6L22.8 20.2ZM31.1 29.9L31.7 29.9L31.5 29.5L31.8 29.7L32.2 28.8L32.6 29.1L32.9 28.6L33.7 28.9L34.5 28.1L34.3 28.6L34.5 29.0L33.8 30.0L34.5 31.0L33.8 31.1L33.9 31.4L33.0 31.7L32.6 31.4L32.0 31.9L31.3 31.7L30.7 30.8L30.6 30.2ZM32.7 26.2L33.2 26.5L33.6 26.2L34.9 28.0L33.7 28.9L32.9 28.6L32.6 29.1L32.2 28.8L31.8 29.7L31.5 29.5L31.7 29.9L31.2 29.9L31.0 29.3L30.5 29.2L30.5 28.7L30.9 28.8L31.0 28.1L32.0 27.4L32.9 27.3L32.5 26.7ZM34.4 29.2L35.4 30.1L36.5 29.9L36.6 30.3L36.0 31.6L34.5 32.7L33.7 31.5L33.8 31.1L34.5 31.0L33.8 30.0ZM27.9 25.8L28.7 25.3L29.0 27.0L28.4 29.6L27.6 29.3L27.3 29.6L26.7 29.4L26.2 27.7L27.4 26.8ZM27.2 7.3L28.5 7.1L28.5 6.7L29.0 6.5L28.9 7.9L30.4 8.6L29.6 8.7L29.4 9.9L28.3 10.1L26.7 9.4L26.7 8.6L27.3 8.0ZM20.4 33.5L21.2 34.4L20.8 35.3L21.7 35.9L19.7 36.1L19.5 35.7L18.2 35.3L18.5 34.1L19.3 34.1L19.1 33.9L19.5 33.7L19.4 33.3L19.8 33.7L19.9 33.4ZM25.0 13.4L25.3 12.6L26.1 12.9L26.8 12.2L27.4 12.1L27.7 12.7L28.4 12.8L28.9 14.4L28.1 15.1L26.3 15.2ZM20.4 33.5L20.8 32.8L21.8 33.1L21.9 32.8L22.8 32.9L22.9 33.5L23.3 33.6L23.6 33.1L24.6 33.7L24.0 35.2L23.5 34.9L22.1 35.2L22.2 35.6L21.7 35.9L20.8 35.3L21.2 34.4ZM21.8 28.2L22.5 28.1L23.2 26.9L23.5 27.2L24.3 28.9L24.2 29.6L24.9 29.9L24.6 30.3L25.1 30.6L24.6 31.3L24.1 31.3L24.1 31.8L23.0 31.6L22.0 30.1L21.0 29.9L20.8 28.8ZM28.6 30.9L30.7 32.0L31.4 31.8L31.1 32.3L31.4 32.9L31.1 33.9L30.2 33.7L30.2 33.2L29.4 33.3L28.9 32.8L28.9 33.3L27.2 32.8L27.9 31.8L28.3 31.9ZM12.8 9.6L15.2 9.9L16.6 9.3L17.0 11.1L15.5 11.7L14.7 11.5L12.9 11.9L12.7 11.7L13.5 10.9L13.4 10.2L12.8 10.0ZM22.6 24.8L23.9 25.6L24.2 25.3L24.9 26.3L24.9 26.9L24.2 27.2L23.9 28.1L23.2 26.9L22.5 28.1L21.8 28.2L21.6 27.9L21.5 26.5ZM15.6 22.9L16.1 22.4L17.0 22.6L17.8 22.2L18.4 22.9L16.7 24.9L16.6 25.5L15.8 26.0L15.1 25.5L15.2 24.7L14.6 23.8L15.4 23.7ZM12.8 21.6L13.7 21.4L14.2 22.3L15.4 22.6L15.4 23.7L14.6 23.8L15.2 24.7L15.1 25.5L15.8 25.8L15.7 26.3L14.8 26.1L14.3 25.4L13.8 25.5L13.1 24.3L12.5 24.1L13.0 22.8L12.5 22.2ZM12.5 23.4L12.0 22.6L12.5 22.9ZM21.9 16.4L23.0 17.0L23.6 16.8L24.1 19.0L24.0 19.7L23.1 19.9L22.7 20.2L22.9 20.6L22.0 21.1L21.6 21.1L21.4 18.5L20.6 18.4L21.1 17.7L21.6 17.7L21.5 17.2L21.9 16.9L21.5 16.6ZM20.9 24.0L22.5 23.8L22.6 25.2L22.2 25.1L21.6 26.8L20.6 27.0L19.2 26.1L19.2 25.0ZM27.4 15.2L28.7 14.9L29.3 15.6L29.2 16.2L29.8 16.2L30.0 16.6L30.6 16.5L30.3 17.0L30.7 17.7L30.1 18.9L28.5 19.3L27.2 18.3L26.8 17.3L27.5 15.9ZM10.1 12.6L10.4 13.0L10.7 12.8L10.6 13.6L9.8 14.4L9.0 14.3L8.7 14.8L8.7 14.4L7.7 14.1L6.2 14.2L6.3 12.8L6.0 12.4L6.4 11.6L7.2 11.5L7.2 11.9L7.6 11.5L7.4 12.0L7.7 11.7L8.6 13.0L9.6 12.2L9.6 12.5ZM21.7 21.1L22.5 21.7L22.8 22.7L22.3 23.5L22.5 23.8L22.0 24.1L21.4 23.7L20.9 24.0L20.6 23.3L20.2 23.4L19.5 21.9L19.9 21.1ZM17.5 23.9L18.0 24.5L18.6 24.3L19.4 25.2L19.1 25.9L19.6 26.2L19.7 27.2L18.8 28.4L18.1 28.3L18.0 27.9L16.8 28.1L16.6 27.3L15.7 27.3L16.0 26.4L15.8 26.1L16.6 25.5ZM34.2 16.7L34.5 16.9L34.4 17.5L34.8 17.6L33.2 19.1L33.2 19.8L32.3 20.6L32.2 20.1L32.5 19.8L31.8 18.8L31.3 18.8L31.5 18.3L31.2 17.8L32.9 16.9ZM28.8 25.5L29.7 25.5L29.7 26.4L30.6 26.4L30.5 27.5L31.5 27.9L30.4 29.0L31.0 29.3L31.1 30.1L30.5 30.2L29.7 29.7L29.7 29.4L28.8 29.7L28.4 29.3L29.0 27.0ZM16.6 9.3L18.0 9.3L18.5 10.0L19.6 9.2L20.5 9.4L20.7 9.9L19.7 10.8L19.5 11.9L17.9 12.3L17.5 11.5L16.9 11.4ZM18.0 12.3L19.4 12.0L19.9 11.2L20.2 12.3L21.2 13.4L21.1 14.3L19.5 15.1L18.6 14.4L18.1 14.5L17.9 13.8L18.5 13.2ZM6.0 12.4L6.4 14.2L5.8 14.6L6.0 15.0L6.7 15.0L6.7 15.5L6.3 15.5L6.3 15.9L5.7 15.5L5.5 15.8L5.1 15.3L4.8 15.5L4.8 15.0L4.6 15.7L4.1 15.7L3.8 14.8L3.1 14.8L4.3 14.3L3.8 14.0L3.6 14.3L3.4 13.8L3.6 13.6L4.8 13.9L4.3 13.8L4.4 13.5L3.8 13.7L4.3 13.2L3.0 13.7L3.0 12.9L5.1 12.1L5.2 12.6L5.6 12.1ZM24.9 30.0L26.5 30.0L26.3 29.1L26.6 28.8L26.7 29.4L28.3 29.5L28.9 30.7L28.3 31.2L28.3 31.9L27.9 31.8L27.2 32.8L26.8 32.3L27.0 31.7L26.0 30.8L25.5 31.3L24.9 31.0L25.1 30.6L24.6 30.3ZM18.4 31.5L19.1 31.6L20.0 31.0L20.4 32.1L21.3 32.6L21.3 32.9L20.8 32.8L19.8 33.7L19.4 33.3L19.2 34.2L18.7 34.0L18.1 35.3L17.7 35.1L17.7 35.8L17.2 35.8L17.1 35.2L17.6 34.7L17.0 34.1L17.9 32.9L18.5 33.1L18.7 32.4L19.1 32.3ZM16.0 30.7L18.2 30.5L17.9 30.9L19.1 32.2L18.5 33.1L16.7 33.2L15.8 32.2L15.2 32.3L15.2 31.0L15.7 30.7L16.0 31.0ZM13.1 24.5L13.8 25.5L14.7 25.6L14.8 26.1L16.0 26.3L15.7 27.3L16.7 27.3L15.8 28.5L15.6 29.7L14.8 29.8L14.0 28.8L13.1 29.0L12.9 28.6L12.5 28.8L12.6 28.0L13.1 28.1L12.7 27.6L12.4 28.2L12.7 24.8ZM24.9 31.0L25.5 31.3L26.0 30.8L27.0 31.7L27.0 32.3L24.6 33.7L23.6 33.1L23.3 33.6L22.9 33.5L23.0 32.0L24.1 31.8L24.1 31.3ZM10.6 12.8L10.4 12.4L10.9 12.1L10.9 12.5L11.6 12.5L12.0 13.1L13.0 12.9L13.1 14.9L12.5 15.8L11.9 15.6L10.2 16.4L10.4 15.6L9.7 15.0L10.0 14.6L9.7 14.4L10.6 13.8ZM19.4 18.1L20.5 17.8L20.7 18.4L21.4 18.5L21.7 21.1L19.1 21.4L18.3 20.4L18.2 19.9L18.6 19.8L18.7 18.9L19.2 18.8ZM17.5 16.1L18.6 16.5L18.8 17.7L19.5 18.3L18.7 18.9L18.4 19.9L17.7 19.0L16.7 19.1L16.7 18.7L16.0 18.2L16.5 16.5L16.9 16.6ZM31.0 24.3L31.3 25.0L31.7 25.2L31.9 24.8L32.5 25.2L32.4 26.1L33.0 26.9L32.9 27.3L32.0 27.4L31.4 27.9L30.5 27.5L30.6 26.4L29.7 26.4L29.7 25.6L28.8 25.5L28.6 25.1L29.0 24.6L28.7 24.4L29.4 24.3L29.7 23.9L29.5 23.6L29.9 23.7L30.2 23.2ZM30.7 17.7L31.5 18.2L31.3 18.8L31.8 18.8L32.5 19.8L32.1 20.4L32.4 20.7L31.6 21.8L31.0 21.4L30.6 21.8L30.1 21.2L30.5 20.3L30.2 19.6L30.5 19.5L30.0 18.9ZM15.2 32.3L11.7 32.5L12.5 28.8L12.9 28.6L13.1 29.0L14.1 28.9L14.8 29.8L15.3 29.6L15.5 30.0L16.2 30.2L16.0 31.0L15.7 30.7L15.2 31.0ZM18.1 14.5L18.6 14.4L19.1 15.1L20.0 15.0L20.0 15.8L20.7 16.4L21.8 16.2L21.6 17.7L19.4 18.1L18.8 17.7L18.6 16.5L17.4 16.1L18.0 15.4ZM26.3 21.7L26.6 22.1L27.7 22.0L27.3 22.8L27.7 23.3L27.6 24.1L28.6 24.9L28.2 25.8L27.2 25.2L26.3 25.4L26.6 24.8L25.8 23.6L25.8 22.9L26.1 22.8L26.0 21.9ZM26.3 25.3L27.5 25.3L27.8 26.2L26.3 27.7L25.6 27.2L25.2 27.5L24.2 25.3L25.3 25.0L25.6 25.4ZM9.2 17.1L10.0 16.9L10.2 16.3L11.9 15.6L13.1 16.5L13.3 17.3L12.2 17.7L12.7 17.9L12.5 18.5L12.8 18.7L12.4 18.5L11.9 19.2L11.8 18.7L11.7 19.4L9.8 18.4L9.9 17.8L9.0 17.7ZM23.7 14.3L24.3 15.1L24.0 15.8L23.5 15.9L23.8 16.6L23.4 16.9L21.8 16.2L20.7 16.4L20.0 15.8L19.9 14.8L20.9 14.6L21.2 13.8L22.3 13.7L22.4 14.5ZM19.7 26.6L20.6 27.0L21.4 26.8L21.8 28.3L20.8 28.8L21.0 29.3L19.5 29.8L18.5 28.5L19.4 27.7ZM16.6 27.7L16.8 28.1L18.5 28.1L18.7 29.1L18.2 29.1L18.2 30.1L17.7 30.5L16.3 30.7L16.2 30.2L15.5 29.8L16.3 28.1L16.1 27.9ZM24.9 26.8L25.2 27.5L25.6 27.2L26.3 27.7L26.6 28.8L26.3 30.1L25.7 29.9L25.4 30.2L24.2 29.6L23.9 28.1L24.2 27.2ZM12.5 15.8L14.7 15.8L15.5 16.4L16.4 16.5L16.0 18.2L14.2 18.9L12.8 18.8L12.5 18.5L12.7 17.9L12.2 17.7L13.3 17.2ZM12.8 9.6L12.8 10.0L13.4 10.2L13.5 10.9L12.7 11.7L13.6 11.9L13.8 12.5L13.5 13.0L12.5 12.8L12.0 13.1L11.6 12.5L12.1 12.2L11.5 11.7L11.6 10.1L11.0 9.6L10.6 8.2L12.4 8.3L12.3 8.9ZM26.7 9.4L29.3 10.2L29.4 11.1L29.0 11.8L29.3 12.2L28.7 12.3L28.8 12.9L27.7 12.7L27.4 12.1L26.8 12.2L26.1 12.9L25.1 12.4L25.0 11.8L25.7 11.0L25.6 10.4L25.9 10.4L25.6 9.8ZM28.4 12.9L28.8 12.9L28.7 12.3L29.2 12.2L30.6 13.3L30.4 13.6L31.3 14.2L31.0 14.6L31.7 15.3L31.2 15.6L31.2 16.2L30.0 16.6L29.8 16.2L29.2 16.2L29.3 15.6L28.4 14.6L28.9 14.2ZM13.0 12.9L14.1 13.2L15.2 12.7L15.7 13.2L14.9 14.8L15.1 15.1L14.7 15.3L14.8 15.9L12.5 15.7L13.1 14.9ZM30.6 9.1L31.5 8.9L32.1 11.1L35.0 12.9L34.1 13.4L33.7 13.1L32.3 13.6L31.6 13.3L31.7 13.0L31.2 12.7L31.6 11.2L31.4 9.8L31.0 9.3L30.5 9.4ZM29.2 10.1L29.6 8.7L30.4 8.6L30.5 9.4L31.2 9.4L31.6 10.8L31.3 13.1L30.6 13.3L29.3 12.5L29.0 11.8L29.4 11.1ZM6.2 14.2L7.6 14.1L8.7 14.4L8.7 14.8L9.0 14.3L9.7 14.4L10.0 14.6L9.7 15.0L10.4 15.6L10.2 16.8L9.2 17.1L9.3 16.9L8.8 16.6L8.3 17.0L8.0 16.7L8.5 16.7L8.6 16.4L8.1 16.6L7.8 16.3L8.0 16.7L7.4 16.5L7.4 17.0L7.2 16.2L7.5 16.0L6.8 16.2L7.0 15.7L6.8 16.0L6.7 15.6L6.5 16.1L6.3 15.6L6.7 15.1L5.8 14.6ZM36.4 10.8L36.1 11.3L34.9 10.7L34.6 11.4L35.5 11.9L35.4 12.6L34.8 12.8L32.1 11.1L31.7 9.1L33.2 9.2L34.0 10.4L34.5 10.1L34.8 10.6L35.5 10.6L35.9 10.3ZM23.6 16.8L24.2 16.6L24.8 17.0L25.3 16.7L25.9 17.3L27.0 17.5L27.2 18.1L26.6 18.9L26.8 19.7L26.1 20.0L25.5 19.8L25.2 20.2L24.1 19.9ZM21.4 3.1L22.7 2.8L22.8 3.8L23.3 4.2L24.3 4.0L24.7 5.0L25.6 5.1L25.8 5.9L26.7 5.7L27.2 6.0L27.0 7.1L25.8 6.8L24.2 7.0L24.4 6.2L23.9 6.0L23.9 5.5L24.1 5.3L23.4 5.0L23.4 4.5L23.2 4.7L22.2 4.4L22.3 4.1L21.8 3.9ZM20.6 8.0L23.0 8.8L23.6 8.2L24.2 8.2L24.4 9.3L23.8 10.1L24.3 10.4L23.2 10.8L22.1 10.3L20.5 10.3ZM13.6 12.0L14.0 11.6L15.5 11.7L16.9 11.1L17.9 11.9L18.5 13.2L17.9 13.7L17.9 14.2L16.9 13.7L16.6 13.1L15.7 13.5L15.2 12.7L13.8 13.2ZM21.4 3.1L21.8 3.9L22.3 4.1L22.2 4.4L23.2 4.7L23.4 4.5L23.4 5.0L24.1 5.3L23.9 6.0L24.4 6.2L24.1 6.9L22.3 6.7L22.4 6.2L21.5 6.3L21.1 5.8L20.0 5.5L20.3 5.1L20.1 3.7ZM22.7 22.2L23.7 21.8L24.0 22.4L25.5 22.7L26.6 24.8L26.3 25.3L24.7 25.1L24.0 25.6L22.7 24.9L22.3 23.5L22.9 22.9ZM15.2 32.3L15.6 32.3L15.9 33.2L14.8 35.4L14.3 35.4L13.8 34.7L12.8 34.5L12.4 34.1L12.0 34.4L12.1 33.6L11.0 33.2L11.9 32.5L12.8 32.7ZM15.6 32.3L16.3 33.1L17.5 33.4L17.0 34.1L17.6 34.7L17.1 35.0L17.1 35.8L15.7 35.8L15.0 35.2L15.9 33.2ZM21.7 35.9L22.2 35.6L22.1 35.2L23.5 34.9L24.0 35.2L24.4 36.8L23.8 36.6L22.7 37.2L21.9 36.8L21.3 37.1L20.5 36.3ZM36.4 10.8L38.0 11.1L36.9 12.4L36.2 14.5L34.9 13.6L34.9 12.9L35.4 12.6L35.5 11.9L35.2 11.6L34.9 11.9L34.5 11.3L34.9 10.7L36.1 11.3ZM35.2 13.7L36.0 14.1L36.4 15.0L36.3 16.6L35.3 17.2L34.3 15.7ZM27.6 21.9L27.8 21.6L28.5 21.6L28.8 22.2L28.6 23.0L29.7 23.9L28.7 24.4L29.0 24.6L28.7 24.9L27.6 24.1L27.7 23.3L27.3 22.8ZM31.7 15.2L32.3 14.8L33.3 15.4L33.6 15.2L34.2 15.7L34.2 16.6L30.9 17.9L30.3 17.0L30.6 16.5L30.3 16.4L31.2 16.2L31.1 15.7ZM26.9 18.4L27.3 18.3L28.5 19.3L30.0 18.9L30.5 19.4L30.2 19.6L30.4 20.9L29.1 20.8L28.6 22.1L28.4 21.6L27.7 21.6L27.4 22.2L26.3 22.0L26.6 21.0L25.9 20.7L25.6 19.9L26.8 19.7L26.6 18.9ZM15.7 13.4L16.6 13.1L16.9 13.7L18.3 14.4L17.9 15.6L16.9 16.6L15.3 16.3L14.6 15.6ZM34.1 23.7L35.2 25.1L35.1 25.7L33.3 26.5L32.4 26.1L32.3 25.0L31.3 25.0L31.0 24.3L31.5 23.0L32.6 24.0L33.4 23.1L33.8 23.9ZM34.1 23.7L33.8 23.9L33.4 23.1L32.9 24.0L32.0 23.8L31.5 22.4L32.5 22.2L32.8 21.4L34.2 21.2L34.1 22.2L34.8 23.1ZM19.6 6.8L20.6 8.0L20.4 9.5L19.6 9.2L18.5 10.0L18.0 9.3L16.1 9.1L16.4 8.2ZM22.8 12.2L22.8 10.7L24.1 10.6L25.2 11.6L25.0 12.0L25.4 12.5L25.0 13.4L24.0 13.5L23.7 14.3L22.4 14.5L22.3 13.6L22.7 13.4ZM20.2 10.7L21.8 11.2L21.8 11.9L21.0 13.2L20.1 12.2L19.7 10.8ZM13.4 19.0L15.5 18.5L15.9 19.4L15.8 21.2L16.3 21.5L16.3 22.5L15.6 22.9L14.0 22.1L13.8 21.6L14.4 21.3ZM19.6 6.8L19.9 6.3L20.4 6.4L20.0 5.7L20.6 5.7L21.5 6.3L22.4 6.2L22.3 6.7L23.1 6.6L23.2 6.9L24.5 7.2L24.1 7.7L24.2 8.2L23.6 8.2L23.0 8.8L20.8 8.3ZM21.2 30.1L22.0 30.1L23.0 31.6L23.7 31.7L23.7 32.0L23.0 32.0L22.9 32.9L21.4 33.0L21.3 32.6L20.4 32.1L20.0 30.8L20.4 30.6L20.3 30.2ZM18.7 29.2L19.5 29.8L20.9 29.3L21.2 30.0L20.3 30.2L20.1 31.0L19.3 31.5L18.3 31.5L17.9 30.9L18.2 30.5L17.8 30.3L18.2 30.1L18.2 29.1ZM31.3 31.7L31.8 31.6L32.0 31.9L32.6 31.4L33.0 31.7L33.7 31.4L34.4 32.2L34.5 32.8L33.6 33.5L33.9 33.5L33.7 33.9L32.5 34.1L32.4 34.5L31.8 34.1L31.5 34.4L31.1 33.9ZM29.0 29.2L29.5 29.1L29.3 29.5ZM28.4 29.6L29.7 29.4L29.7 29.7L30.8 30.4L30.8 31.4L31.3 31.7L30.7 32.0L28.6 30.9L28.9 30.6ZM12.7 18.7L13.4 18.9L14.0 19.6L14.1 21.2L14.4 21.3L14.1 21.5L13.3 21.3L12.6 21.7L11.9 21.4L11.0 20.9L10.1 19.6L10.5 18.8L11.7 19.4L11.8 18.7L11.9 19.2L12.4 18.5ZM15.6 18.6L15.9 18.2L16.7 18.7L16.7 19.1L17.7 19.0L18.3 20.4L19.1 21.1L18.0 21.9L18.1 22.3L16.4 22.4L16.3 21.5L15.8 21.2L15.9 19.4ZM18.1 22.3L18.3 21.7L19.5 21.2L19.9 23.1L20.6 23.3L21.0 24.0L19.2 25.0L18.6 24.3L18.0 24.5L17.5 23.9L18.4 23.0ZM30.6 13.3L31.6 13.0L31.6 13.3L32.3 13.6L33.7 13.1L34.2 13.4L35.0 12.9L34.9 13.6L35.2 13.7L34.2 15.7L32.3 14.8L31.4 15.1L31.0 14.6L31.3 14.2L30.4 13.6ZM23.7 14.3L24.0 13.5L24.9 13.4L26.3 15.2L27.4 15.2L26.9 17.5L25.9 17.3L25.3 16.7L24.8 17.0L23.8 16.6L23.5 15.9L24.0 15.8L24.3 15.0ZM34.2 15.7L35.1 16.8L34.6 17.2L34.1 16.4ZM21.8 11.9L22.8 12.2L22.7 13.4L21.2 13.8L21.0 12.7ZM22.0 11.2L22.0 12.1L21.6 11.7ZM22.7 11.0L22.8 11.8L22.0 11.2ZM22.1 11.7L22.7 11.6L22.8 12.2L22.2 12.1ZM22.8 10.7L21.8 11.4L21.5 10.9L20.2 10.7L20.4 10.1Z' },
+      { cle:'corse', nom:'Corse', outremer:false, bbox:[8.535, 41.334, 9.56, 43.028],
+        d:'M12.5 15.7L15.6 16.9L17.1 16.8L17.0 17.5L17.8 18.4L20.0 19.4L20.4 21.1L21.2 21.6L21.3 22.7L21.8 23.3L22.7 23.3L22.9 25.3L22.6 25.6L23.2 26.0L22.9 27.0L24.2 27.4L25.2 26.7L25.6 26.8L25.3 31.4L24.8 31.5L24.8 32.0L24.1 31.7L23.7 32.4L25.0 32.5L24.6 33.2L23.6 33.8L23.8 34.8L22.8 35.7L22.7 36.5L23.4 36.0L22.7 37.3L22.1 37.3L21.3 36.6L20.7 36.7L21.2 35.7L20.4 35.6L20.5 34.9L19.9 35.4L19.2 34.8L19.0 35.0L18.6 34.6L18.0 34.7L17.3 34.0L16.7 34.0L16.9 33.5L15.9 33.2L16.1 32.9L15.7 32.5L16.0 31.6L17.2 31.3L17.9 30.4L16.3 29.9L15.8 30.2L15.7 29.3L14.6 29.8L14.6 29.4L13.9 29.4L15.0 28.6L14.7 28.1L15.6 27.9L15.9 27.4L15.3 27.1L15.9 27.0L15.8 26.3L16.2 26.1L15.4 25.3L14.8 25.8L13.1 26.1L13.3 25.2L12.8 24.6L13.7 24.5L14.0 24.2L13.9 23.6L15.3 22.8L14.5 21.5L13.9 21.7L13.1 21.0L12.6 21.1L12.7 20.6L12.3 20.7L12.8 20.3L12.3 20.2L12.7 20.0L12.7 19.5L12.0 18.8L14.4 18.1L13.9 17.4L13.0 17.3L13.4 16.8L13.2 16.4L12.2 16.8L12.1 15.9ZM25.6 26.8L25.2 26.7L24.2 27.4L22.9 27.0L23.2 26.0L22.6 25.6L22.9 25.3L22.7 23.3L21.8 23.3L21.3 22.7L21.2 21.6L20.4 21.1L20.0 19.4L17.8 18.4L17.0 17.5L17.1 16.8L15.6 16.9L12.5 15.7L13.1 15.6L13.0 15.0L13.8 15.0L13.7 14.4L14.2 13.8L13.7 13.7L14.0 12.9L14.8 12.7L14.6 11.7L14.9 11.4L15.0 11.9L15.4 11.7L15.8 12.0L16.2 11.7L16.1 11.0L17.2 10.9L18.2 10.1L19.5 10.2L20.2 9.8L20.2 9.1L21.2 8.3L22.7 8.2L24.0 9.4L24.7 8.2L24.6 6.9L24.1 6.1L24.6 5.4L24.3 4.7L24.9 4.2L24.6 2.7L25.9 2.3L26.6 2.9L27.0 6.7L26.3 9.5L27.6 12.2L28.1 19.7L27.9 21.6L25.8 24.7Z' },
+      { cle:'971', nom:'Guadeloupe', outremer:true, bbox:[-61.81, 15.832, -61.002, 16.514],
+        d:'M9.8 35.5L9.1 35.1L9.8 34.0L10.7 34.8ZM32.7 20.3L32.4 20.0L33.3 20.0ZM37.7 11.8L37.9 12.7L33.8 14.6L34.1 13.6ZM11.6 34.9L11.1 34.6L12.0 34.3L12.2 33.6L12.3 33.9L12.6 33.5L12.8 34.0L12.3 34.8L11.9 34.6ZM23.7 30.4L23.9 29.2L24.4 29.0L25.1 27.9L25.8 27.7L27.7 28.7L28.1 29.7L29.1 30.6L29.3 31.9L29.0 32.6L27.6 33.7L25.6 34.2L24.0 33.6L23.3 32.8L23.1 30.8ZM11.9 12.0L11.5 12.1L11.8 11.6L12.3 11.8ZM2.2 15.6L2.3 14.1L2.7 13.8L2.4 13.4L2.9 13.1L3.0 12.5L3.5 11.8L5.0 11.2L5.8 11.6L6.3 12.4L7.8 12.8L8.2 13.3L9.1 13.1L10.2 14.0L11.2 14.0L10.7 14.9L10.4 14.5L10.1 15.0L10.8 15.1L10.7 15.6L11.4 15.0L11.5 15.7L12.0 15.5L12.4 14.8L13.3 14.8L13.3 15.4L13.6 15.2L13.4 16.5L13.8 17.6L12.2 17.0L11.8 19.1L12.2 19.7L12.3 21.4L13.1 22.0L12.7 22.8L13.1 23.3L13.3 25.6L12.6 27.0L10.8 28.4L10.5 29.4L9.2 29.4L7.8 30.3L6.5 30.4L6.2 28.8L4.8 27.6L4.6 26.4L3.8 25.3L3.8 22.0L3.3 21.5L3.5 20.1L3.0 19.0L3.2 18.1L2.4 16.8ZM14.4 17.9L14.8 17.8L13.6 16.4L13.7 15.0L13.4 14.7L14.0 14.6L13.7 14.1L14.1 13.8L14.5 12.3L15.4 12.2L16.1 11.6L15.7 11.1L16.0 10.6L14.7 9.7L14.0 7.7L14.2 6.9L17.4 4.2L17.5 4.9L18.3 4.8L18.4 5.4L19.8 6.3L20.4 8.4L20.0 10.2L21.2 12.1L22.9 12.7L24.8 12.8L26.5 13.9L27.2 15.4L30.3 16.7L26.7 16.2L25.0 16.7L23.0 16.8L17.4 18.9Z' },
+      { cle:'972', nom:'Martinique', outremer:true, bbox:[-61.229, 14.389, -60.809, 14.879],
+        d:'M13.0 20.5L11.7 20.1L11.6 19.5L10.2 18.3L8.2 14.5L8.8 11.7L6.8 9.3L6.1 9.1L5.2 7.6L5.3 5.5L6.7 3.3L8.5 2.3L11.5 2.1L14.4 3.1L17.3 5.3L18.3 5.1L18.7 5.5L19.3 5.6L19.1 6.1L19.8 6.2L20.0 7.1L21.3 7.2L21.1 7.9L22.3 9.4L22.8 9.4L22.6 9.7L23.7 10.7L24.4 12.4L25.1 11.2L26.0 10.6L26.7 10.5L27.0 10.8L29.3 9.2L30.3 9.6L30.4 10.9L30.0 10.9L29.6 10.2L28.7 10.6L29.3 11.2L28.5 11.9L29.1 12.2L28.8 12.7L27.7 12.5L27.6 11.9L26.6 11.4L25.9 11.4L25.4 11.9L25.3 12.4L25.8 12.6L25.3 12.7L25.3 13.5L26.0 14.0L26.7 13.6L26.1 14.6L27.5 13.9L27.5 14.9L28.4 15.2L27.7 16.0L27.6 15.7L26.5 16.1L26.7 16.7L25.9 16.3L25.4 17.4L26.4 18.6L27.1 18.5L27.6 17.6L27.8 17.9L28.0 17.6L28.3 17.9L28.7 17.7L28.5 18.0L28.9 18.1L29.2 17.7L29.7 17.7L29.5 18.6L29.3 18.3L29.2 18.8L28.3 18.6L28.1 18.9L29.3 19.4L28.8 19.6L29.1 20.2L28.6 20.4L28.6 20.9L29.4 20.9L29.4 21.3L30.1 20.9L30.6 21.0L30.1 21.6L30.8 22.4L30.4 22.7L31.4 23.3L31.9 22.9L32.3 23.8L31.9 23.9L32.6 24.0L31.8 24.3L31.9 24.8L32.5 24.6L32.1 24.9L32.7 24.9L32.4 25.5L33.8 24.8L32.9 26.1L33.7 27.1L32.9 27.4L33.9 27.7L33.7 28.2L33.1 28.2L33.0 29.0L33.9 28.9L33.9 30.1L34.3 30.2L34.8 31.3L34.6 31.8L34.3 31.9L34.2 31.6L33.9 31.9L34.9 32.7L33.9 33.3L33.8 34.4L33.2 34.7L33.1 35.5L32.1 35.2L32.8 36.4L32.3 36.2L31.6 37.4L30.7 37.6L30.0 37.4L29.0 35.8L29.9 34.3L29.6 33.4L30.1 33.8L30.5 33.6L30.4 33.0L31.0 33.1L30.9 32.0L30.2 31.9L28.6 33.7L27.7 32.7L27.8 32.1L27.2 31.9L26.1 32.6L24.5 32.4L23.9 31.8L23.2 32.2L22.8 31.1L22.4 31.8L22.0 31.4L22.0 32.3L21.1 31.4L20.9 31.9L20.0 31.2L19.1 31.5L18.2 32.0L17.9 32.9L17.4 33.2L16.7 32.9L16.4 32.1L15.7 32.1L15.7 30.6L14.9 30.4L15.4 29.9L15.3 29.4L14.2 29.2L15.1 27.3L15.9 26.7L16.8 26.7L17.0 26.1L17.6 26.0L17.7 25.2L17.7 26.0L18.6 25.7L18.7 26.1L18.2 26.4L19.4 27.3L19.7 26.9L20.4 27.2L20.8 26.7L20.9 27.2L21.8 26.4L21.6 26.0L22.1 26.1L21.5 25.3L20.6 25.3L20.4 24.6L20.7 24.1L19.7 23.6L19.7 23.1L20.2 22.8L20.0 22.4L20.4 22.4L19.8 22.2L20.0 21.6L18.6 22.0L18.8 23.0L17.9 22.6L17.1 22.8L17.2 22.2L16.7 22.3L16.7 22.7L16.3 22.3L15.0 22.6L13.9 21.1ZM29.3 15.9L28.6 15.4L29.9 15.6Z' },
+      { cle:'973', nom:'Guyane', outremer:true, bbox:[-54.602, 2.111, -51.619, 5.748],
+        d:'M16.5 3.8L18.6 4.2L18.1 4.0L18.4 3.8L21.1 5.1L21.1 4.9L21.7 5.0L27.4 10.2L28.0 9.9L30.9 12.4L32.6 12.8L33.4 15.2L34.0 15.4L33.8 16.2L34.7 17.3L34.4 18.5L33.2 19.5L33.0 20.4L31.2 22.2L29.1 26.3L27.7 27.5L27.2 30.1L25.5 32.8L25.8 33.4L25.5 33.9L24.9 34.4L24.4 35.4L22.5 36.3L22.0 37.3L21.2 37.4L19.8 36.9L18.4 37.2L18.8 36.5L17.9 35.7L16.5 36.6L15.7 36.6L13.8 36.1L14.0 35.6L13.5 35.4L12.8 35.8L13.1 36.0L12.4 36.0L12.1 36.5L11.9 36.3L11.8 37.0L10.6 37.2L10.2 38.0L9.5 37.8L9.4 37.3L7.8 37.6L7.6 37.0L6.5 37.0L5.8 36.4L6.1 36.3L5.9 35.9L5.3 35.8L6.2 35.8L6.5 34.8L7.4 34.4L9.2 31.4L9.6 29.5L9.5 28.1L9.1 27.7L10.6 26.1L11.4 23.2L10.4 22.5L10.0 21.4L9.3 21.2L9.3 20.8L8.9 20.7L7.7 18.8L8.0 17.9L7.4 17.5L7.4 15.8L6.8 15.6L6.8 14.1L7.1 13.3L6.5 10.4L7.1 8.6L11.0 4.2L11.5 2.0L13.2 2.2Z' },
+      { cle:'974', nom:'La Réunion', outremer:true, bbox:[55.217, -21.389, 55.837, -20.872],
+        d:'M4.2 18.7L2.3 16.7L2.6 15.2L2.0 14.2L3.1 13.0L4.3 12.9L5.5 11.9L5.9 10.5L5.5 9.1L5.8 8.0L5.8 8.5L6.2 7.8L6.0 7.6L5.9 7.9L6.1 7.1L7.9 7.4L7.7 7.7L8.3 7.9L8.1 7.3L9.4 7.0L12.4 4.5L15.6 3.9L16.7 4.7L18.6 4.5L20.9 5.3L23.8 5.4L25.5 6.3L27.0 6.6L28.1 7.3L29.9 9.7L30.2 13.0L31.9 15.0L32.3 16.3L34.7 19.5L37.4 20.8L37.9 21.9L38.0 23.3L37.4 23.5L37.3 24.5L36.4 26.0L36.0 28.0L36.4 29.8L36.3 32.8L34.4 34.6L33.3 34.5L30.6 35.3L29.0 35.2L28.4 35.8L27.0 36.1L26.2 35.7L24.8 36.0L23.5 35.0L21.4 35.2L20.7 34.5L18.5 33.7L17.5 33.8L17.2 33.3L16.1 33.1L15.5 32.3L13.8 31.9L12.1 30.1L8.9 29.2L8.6 28.0L6.4 26.2L5.7 24.5L6.1 21.9L5.3 21.2L5.2 20.1Z' },
+      { cle:'975', nom:'Saint-Pierre-et-Miquelon', outremer:true, bbox:[-56.519, 46.749, -56.119, 47.144],
+        d:'M18.1 35.0L18.0 33.9L17.4 33.9L17.2 33.4L16.7 34.0L16.6 33.7L16.8 31.2L15.6 30.8L14.8 31.5L14.6 30.2L16.1 28.1L18.2 27.1L18.6 25.2L19.4 24.1L19.4 21.9L18.9 18.8L17.5 14.7L16.6 14.4L16.0 13.4L15.6 10.3L16.0 9.2L15.9 7.7L15.6 6.1L14.8 5.6L15.6 3.5L16.9 3.1L18.4 2.0L18.5 3.0L16.1 4.6L16.3 5.8L17.0 6.5L15.8 6.7L16.1 9.0L17.1 6.5L18.2 6.2L20.6 8.2L24.0 9.7L24.3 11.5L23.0 15.2L22.5 16.1L21.1 17.0L20.7 16.9L21.6 16.1L21.2 15.4L21.4 14.9L19.7 15.4L17.6 14.6L18.8 17.6L19.5 17.6L20.3 16.7L20.9 17.2L19.7 20.5L19.8 23.3L20.3 24.2L21.1 24.4L21.7 25.1L23.0 24.7L23.9 25.6L24.5 25.5L24.5 26.4L25.1 27.5L24.6 29.5ZM26.9 33.7L27.8 32.4L29.5 31.9L30.2 32.7L30.2 33.6L28.8 35.6L29.2 35.7L29.4 35.3L29.3 35.7L29.7 35.6L29.8 35.1L29.9 36.1L30.5 36.6L28.2 37.4L27.7 36.4L27.3 37.0L26.4 37.0L26.0 37.9L25.7 36.8L24.8 36.5L25.3 36.4ZM29.1 31.5L29.3 31.1L30.1 31.3ZM30.5 34.6L31.2 34.1L30.6 35.1L30.1 34.9Z' },
+      { cle:'976', nom:'Mayotte', outremer:true, bbox:[45.018, -13.005, 45.3, -12.637],
+        d:'M8.8 3.0L7.9 3.9L7.6 3.3L6.6 3.0L6.6 2.7L7.4 2.0ZM27.1 27.5L26.9 27.9L26.7 27.6L26.9 27.2ZM14.4 18.1L14.5 17.7L15.6 17.4L15.2 17.1L14.1 17.2L14.2 16.4L13.8 16.4L14.6 16.0L14.6 14.7L13.8 14.7L13.6 15.2L13.2 14.5L12.2 14.7L10.6 13.2L9.8 13.7L8.9 12.5L10.0 11.6L10.3 10.8L10.1 10.5L8.6 10.4L9.6 9.4L9.8 8.2L10.8 8.4L11.8 7.4L11.8 6.8L11.2 6.3L12.6 6.4L12.7 5.4L13.7 4.6L13.7 4.0L14.2 4.1L14.8 3.4L15.0 3.6L14.6 4.2L14.9 4.5L13.2 5.3L14.8 5.9L14.5 6.5L15.5 6.9L15.8 7.8L17.3 8.2L17.3 8.6L16.8 8.4L16.5 8.7L17.4 10.3L16.4 10.4L17.0 10.5L16.8 10.9L18.2 11.6L18.0 11.3L18.6 11.2L18.3 10.9L18.9 10.9L19.6 11.8L20.2 11.4L20.4 10.4L20.7 10.6L20.4 10.1L20.7 9.9L21.7 11.1L22.3 10.8L24.3 11.1L24.9 11.7L25.2 11.4L25.2 12.2L26.3 12.4L26.6 13.1L27.4 13.4L27.2 13.7L27.7 14.3L27.2 15.3L26.7 15.3L27.1 14.8L26.8 14.3L27.0 14.7L26.3 15.5L27.1 15.6L27.5 16.5L26.8 16.4L25.9 16.9L25.3 18.1L24.2 18.9L24.2 19.9L23.4 20.3L23.1 21.0L23.7 20.9L23.5 21.2L22.4 22.1L23.5 22.3L24.0 24.1L25.1 24.1L24.8 24.7L25.2 25.1L26.0 25.0L25.4 25.9L25.5 26.4L23.5 27.5L23.5 28.3L23.4 28.1L23.2 28.3L24.4 29.7L22.6 29.4L22.5 30.1L21.6 30.9L21.9 32.0L21.0 31.9L21.7 34.1L23.2 35.1L24.3 35.0L23.3 36.3L22.0 36.0L21.8 37.0L21.2 35.4L20.1 34.8L19.7 35.6L19.9 36.4L19.0 37.5L18.4 37.4L18.1 36.7L17.6 36.4L16.9 37.1L16.8 35.5L15.7 35.7L15.2 36.9L14.9 36.2L15.4 34.3L15.2 33.3L13.7 34.2L12.4 33.8L13.9 32.9L14.8 30.9L14.2 30.2L13.1 30.6L13.3 30.2L12.8 29.9L12.2 28.2L11.6 27.7L14.3 27.6L14.9 30.0L17.9 31.4L19.1 31.0L19.6 30.0L18.0 26.8L16.6 25.9L15.4 24.2L14.8 24.1L13.7 23.1L14.6 22.2L15.8 22.3L16.4 21.8L14.5 21.3L15.0 19.9ZM30.7 17.3L29.1 16.1L30.4 16.9L31.9 13.9L32.8 14.9L33.2 15.9L33.0 16.2L33.4 16.3L32.9 16.8L33.1 17.4L32.0 18.2L32.1 19.7L31.4 19.1ZM27.5 18.9L27.6 19.3L27.0 19.6L26.9 18.7L27.3 18.4Z' },
+    ];
+    PICTOS.france = TERRITOIRES[0].d;
+
+    function boutonCarte(id, titre, picto, vb) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.id = id; b.className = 'amd-btn';
+      b.title = titre; b.setAttribute('aria-label', titre);
+      b.innerHTML = svgPicto(picto, vb);
+      return b;
+    }
+    // Contrôle MapLibre minimal : un conteneur que la carte range dans un coin.
+    function controleCarte(classe, enfants) {
+      const el = document.createElement('div');
+      el.className = 'maplibregl-ctrl amd-ctrl' + (classe ? ' ' + classe : '');
+      enfants.forEach(e => el.appendChild(e));
+      return { el, ctrl: { onAdd: () => el, onRemove: () => el.remove() } };
+    }
+
+    // 1. « ? » à gauche de la recherche (même rôle qu'avant : revoir le guide).
+    const rouvrir = boutonCarte('guide-rouvrir', 'Revoir le fonctionnement de la carte', 'aide');
+    rouvrir.addEventListener('click', () => ouvrirGuide());
+    const ctrlAide = controleCarte('', [rouvrir]);
+    map.addControl(ctrlAide.ctrl, 'top-left');
+    {
+      const coin = ctrlAide.el.parentElement;
+      if (coin) coin.insertBefore(ctrlAide.el, coin.firstChild);
+    }
+
+    // 3. Fond de carte et Couches, en haut à droite.
+    const btnFond = boutonCarte('btn-fond', 'Fond de carte', 'fond');
+    const btnCouches = boutonCarte('btn-couches', 'Couches', 'couches');
+    const pastilleCouches = document.createElement('span');
+    pastilleCouches.className = 'amd-pastille';
+    pastilleCouches.setAttribute('aria-hidden', 'true');
+    btnCouches.appendChild(pastilleCouches);
+    const ctrlDroite = controleCarte('', [btnFond, btnCouches]);
+    map.addControl(ctrlDroite.ctrl, 'top-right');
+
+    // 4. Plein écran au-dessus du zoom, l'échelle à leur gauche.
+    const btnPleinEcran = boutonCarte('btn-plein-ecran', 'Plein écran', 'pleinEcran');
+    const btnPlus = boutonCarte('btn-zoom-plus', 'Zoomer', 'plus');
+    const btnMoins = boutonCarte('btn-zoom-moins', 'Dézoomer', 'moins');
+    const groupeZoom = document.createElement('div');
+    groupeZoom.className = 'amd-groupe';
+    groupeZoom.append(btnPlus, btnMoins);
+    const colonneBas = document.createElement('div');
+    colonneBas.className = 'amd-colonne';
+    colonneBas.append(btnPleinEcran, groupeZoom);
+    const ctrlBas = controleCarte('', [colonneBas]);
+    map.addControl(ctrlBas.ctrl, 'bottom-right');
+    const ctrlEchelle = new maplibregl.ScaleControl;
+    map.addControl(ctrlEchelle, 'bottom-right');
+    if (ctrlEchelle._container) ctrlBas.el.insertBefore(ctrlEchelle._container, colonneBas);
+
+    btnPlus.addEventListener('click', () => map.zoomIn());
+    btnMoins.addEventListener('click', () => map.zoomOut());
+    function majBoutonsZoom() {
+      const nb = v => typeof v === 'number' ? v : NaN;
+      const z = nb(map.getZoom()), zMax = nb(map.getMaxZoom()), zMin = nb(map.getMinZoom());
+      btnPlus.disabled  = isFinite(z) && isFinite(zMax) && z >= zMax - 0.01;
+      btnMoins.disabled = isFinite(z) && isFinite(zMin) && z <= zMin + 0.01;
+    }
+    map.on('zoom', majBoutonsZoom);
+    majBoutonsZoom();
+
+    /* Plein écran de toute la page (et non de la seule carte) : les panneaux
+       du point et les fenêtres sont posés hors de la carte et doivent rester
+       visibles. Le bandeau RF s'efface (CSS :fullscreen). Bouton absent quand
+       le navigateur ne le permet pas (iPhone, carte embarquée sans
+       autorisation de plein écran). */
+    const docPE = document.documentElement;
+    const peDispo = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    const elementPE = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+    if (!peDispo) btnPleinEcran.hidden = true;
+    btnPleinEcran.addEventListener('click', () => {
+      if (elementPE()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (docPE.requestFullscreen || docPE.webkitRequestFullscreen).call(docPE);
+    });
+    function majPleinEcran() {
+      const actif = !!elementPE();
+      const t = actif ? 'Quitter le plein écran' : 'Plein écran';
+      btnPleinEcran.title = t; btnPleinEcran.setAttribute('aria-label', t);
+      btnPleinEcran.innerHTML = svgPicto(actif ? 'quitterPE' : 'pleinEcran');
+    }
+    document.addEventListener('fullscreenchange', majPleinEcran);
+    document.addEventListener('webkitfullscreenchange', majPleinEcran);
+
+    // 5. Sélecteur de territoires, en bas à gauche.
+    const btnTerritoires = boutonCarte('btn-territoires', 'Sélectionner un territoire', 'france', '0 0 40 40');
+    /* Picto en contour, comme sur cartes.gouv.fr : la silhouette est faite de
+       tous les départements ; tracée en épais puis remplie de blanc par-dessus,
+       seul son bord extérieur reste visible. */
+    btnTerritoires.querySelector('svg').innerHTML =
+      `<path d="${TERRITOIRES[0].d}" style="fill:currentColor;stroke:currentColor;stroke-width:3.2;stroke-linejoin:round"/>` +
+      `<path d="${TERRITOIRES[0].d}" style="fill:#fff;stroke:#fff;stroke-width:.4;stroke-linejoin:round"/>`;
+    const ctrlTerritoires = controleCarte('', [btnTerritoires]);
+    map.addControl(ctrlTerritoires.ctrl, 'bottom-left');
+
+    /* L'attribution, longue, court sur toute la largeur du bas de la carte :
+       sa hauteur réelle remonte le bouton des territoires au-dessus d'elle. */
+    function suivreAttribution() {
+      const a = wrap.querySelector('.maplibregl-ctrl-attrib');
+      if (!wrap.style || typeof wrap.style.setProperty !== 'function') return;
+      wrap.style.setProperty('--amd-attrib-h', (a ? Math.round(a.getBoundingClientRect().height) : 0) + 'px');
+    }
+    {
+      const a = wrap.querySelector('.maplibregl-ctrl-attrib');
+      if (a && window.ResizeObserver) new ResizeObserver(suivreAttribution).observe(a);
+    }
+
+    /* Panneaux ouverts par les boutons. Un seul panneau ouvert de chaque côté ;
+       Échap ou la croix le referment et rendent le focus au bouton. */
+    function panneauCarte(id, cote, titre, picto, bouton) {
+      const p = document.createElement('section');
+      p.id = id; p.className = 'amd-panneau amd-panneau--' + cote; p.hidden = true;
+      p.setAttribute('aria-labelledby', id + '-titre');
+      p.innerHTML = `<div class="amd-panneau-tete">${svgPicto(picto, picto === 'france' ? '0 0 40 40' : null)}
+          <h2 class="amd-panneau-titre" id="${id}-titre">${titre}</h2>
+          <button type="button" class="amd-panneau-fermer" title="Fermer le panneau"
+                  aria-label="Fermer le panneau">${svgPicto('fermer')}</button></div>
+        <div class="amd-panneau-corps" id="${id}-corps"></div>`;
+      bouton.setAttribute('aria-expanded', 'false');
+      bouton.setAttribute('aria-controls', id);
+      p.querySelector('.amd-panneau-fermer').addEventListener('click', () => { basculerPanneau(p, false); bouton.focus(); });
+      p.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { e.stopPropagation(); basculerPanneau(p, false); bouton.focus(); }
+      });
+      bouton.addEventListener('click', () => basculerPanneau(p, p.hidden));
+      p._bouton = bouton; p._cote = cote;
+      wrap.appendChild(p);
+      return p;
+    }
+    const panneaux = [];
+    /* Échap referme le panneau ouvert, où que soit le focus (sur son bouton,
+       dans le panneau ou sur la carte), et rend le focus au bouton s'il était
+       dans le panneau ou sur son bouton. */
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      panneaux.forEach(q => {
+        if (q.hidden) return;
+        const ici = q.contains(document.activeElement) || document.activeElement === q._bouton;
+        basculerPanneau(q, false);
+        if (ici) q._bouton.focus();
+      });
+    });
+    function basculerPanneau(p, ouvrir) {
+      // Un seul panneau par côté ; sur téléphone, un seul en tout (ils se superposent).
+      if (ouvrir) panneaux.forEach(q => {
+        if (q !== p && !q.hidden && (q._cote === p._cote || ECRAN_TELEPHONE.matches)) basculerPanneau(q, false);
+      });
+      p.hidden = !ouvrir;
+      p._bouton.setAttribute('aria-expanded', ouvrir ? 'true' : 'false');
+      if (ouvrir) placerPanneau(p);
+    }
+    /* Les panneaux de droite s'alignent sur le haut de la colonne de boutons
+       (celui de « Fond de carte »), comme sur cartes.gouv.fr ; celui des
+       territoires sur le bas de son bouton. Sur téléphone, le CSS les étire. */
+    function placerPanneau(p) {
+      if (ECRAN_TELEPHONE.matches) { p.style.top = p.style.bottom = ''; return; }
+      const w = wrap.getBoundingClientRect(), b = p._bouton.getBoundingClientRect();
+      if (p._cote === 'droite') p.style.top = Math.round(btnFond.getBoundingClientRect().top - w.top) + 'px';
+      else p.style.bottom = Math.round(w.bottom - b.bottom) + 'px';
+    }
 
     /* ---------- Carte fantôme, pour la détection terre / mer ----------
        Le fond « Aérien » (photo) ne comporte, en vecteur, que les routes et
@@ -1656,11 +1931,7 @@
                     fill="${col}" fill-opacity="0.7" stroke="${col}" stroke-width="1"/>`);
     }
 
-    /* ---------- Construction des panneaux ---------- */
-    const colonneD = document.createElement('div');
-    colonneD.id = 'panels-droite'; colonneD.className = 'colonne';
-    wrap.appendChild(colonneD);
-
+    /* ---------- Construction des panneaux (v2.52 : ouverts par les boutons) ---------- */
     const groupes = [...new Set(COUCHES.map(c => c.groupe))];
     /* Fonds proposés : les deux de l'ancien sélecteur. Le libellé vient du
        style lui-même (metadata.fr.name : « Simple », « Aérienne »). */
@@ -1670,16 +1941,23 @@
       const st = CarteFacile.mapStyles[k] || {};
       return (st.metadata && st.metadata.fr && st.metadata.fr.name) || k;
     }
-    const layerPanel = document.createElement('div');
-    layerPanel.className = 'side-panel';
-    layerPanel.id = 'layer-panel';
-    layerPanel.innerHTML = `
-      <div class="panel-header" data-panel="layer" role="button" tabindex="0"
-           aria-expanded="true" aria-controls="layer-panel-body">
-        <span class="panel-titre"><svg class="panel-picto" viewBox="0 0 24 24" fill="currentColor"
-          aria-hidden="true"><path d="M20.0833 10.4999L21.2854 11.2212C21.5221 11.3633 21.5989 11.6704 21.4569 11.9072C21.4146 11.9776 21.3557 12.0365 21.2854 12.0787L11.9999 17.6499L2.71451 12.0787C2.47772 11.9366 2.40093 11.6295 2.54301 11.3927C2.58523 11.3223 2.64413 11.2634 2.71451 11.2212L3.9166 10.4999L11.9999 15.3499L20.0833 10.4999ZM20.0833 15.1999L21.2854 15.9212C21.5221 16.0633 21.5989 16.3704 21.4569 16.6072C21.4146 16.6776 21.3557 16.7365 21.2854 16.7787L12.5144 22.0412C12.1977 22.2313 11.8021 22.2313 11.4854 22.0412L2.71451 16.7787C2.47772 16.6366 2.40093 16.3295 2.54301 16.0927C2.58523 16.0223 2.64413 15.9634 2.71451 15.9212L3.9166 15.1999L11.9999 20.0499L20.0833 15.1999ZM12.5144 1.30864L21.2854 6.5712C21.5221 6.71327 21.5989 7.0204 21.4569 7.25719C21.4146 7.32757 21.3557 7.38647 21.2854 7.42869L11.9999 12.9999L2.71451 7.42869C2.47772 7.28662 2.40093 6.97949 2.54301 6.7427C2.58523 6.67232 2.64413 6.61343 2.71451 6.5712L11.4854 1.30864C11.8021 1.11864 12.1977 1.11864 12.5144 1.30864Z"/></svg>Couches affichées</span>
-        <span class="panel-chevron" aria-hidden="true">▾</span></div>
-      <div class="panel-body" id="layer-panel-body">
+    // Panneau « Fond de carte » (bouton carte, en haut à droite).
+    const panneauFond = panneauCarte('fond-panel', 'droite', 'Fond de carte', 'fond', btnFond);
+    panneaux.push(panneauFond);
+    document.getElementById('fond-panel-corps').innerHTML = `
+        <div class="fond-liste" role="radiogroup" aria-labelledby="fond-panel-titre">
+          ${FONDS.map(k => `
+            <button type="button" class="fond-carte-btn" role="radio" data-fond="${k}"
+                    aria-checked="${k === fondActuel}" tabindex="${k === fondActuel ? 0 : -1}">
+              <img src="${(CarteFacile.mapThumbnails || {})[k] || ''}" alt="">
+              <span>${nomFond(k)}</span>
+            </button>`).join('')}
+        </div>`;
+    /* Panneau « Couches » (bouton pile, en haut à droite) : même contenu que
+       l'ancien bandeau « Couches affichées », légende ✓ / ✗ comprise. */
+    const layerPanel = panneauCarte('layer-panel', 'droite', 'Couches', 'couches', btnCouches);
+    panneaux.push(layerPanel);
+    document.getElementById('layer-panel-corps').innerHTML = `
         ${groupes.map(g => `
           <div class="layer-group-title">${g}</div>
           ${COUCHES.filter(c => c.groupe === g).map(c => c.aVenir ? `
@@ -1700,19 +1978,33 @@
           `).join('')}
         `).join('')}
         <p class="disclaimer">✓ = source testée et joignable depuis votre navigateur.
-        ✗ = source injoignable : la couche existe dans la configuration mais n'affiche rien.</p>
-        <div class="fond-carte">
-          <div class="layer-group-title" id="fond-titre">Fond de carte</div>
-          <div class="fond-liste" role="radiogroup" aria-labelledby="fond-titre">
-            ${FONDS.map(k => `
-              <button type="button" class="fond-carte-btn" role="radio" data-fond="${k}"
-                      aria-checked="${k === fondActuel}" tabindex="${k === fondActuel ? 0 : -1}">
-                <img src="${(CarteFacile.mapThumbnails || {})[k] || ''}" alt="">
-                <span>${nomFond(k)}</span>
-              </button>`).join('')}
-          </div>
+        ✗ = source injoignable : la couche existe dans la configuration mais n'affiche rien.</p>`;
+    /* Pastille : nombre de couches cochées (les couches « à venir » ne
+       comptent pas). Les cases changent au clic de l'usager et, au
+       démarrage, quand elles deviennent actives : on recompte aux deux. */
+    function majPastilleCouches() {
+      const n = [...layerPanel.querySelectorAll('.layer-item:not(.layer-item--a-venir) input[type=checkbox]')]
+        .filter(i => i.checked).length;
+      pastilleCouches.textContent = n;
+      pastilleCouches.hidden = !n;
+      const t = 'Couches (' + n + ' affichée' + (n > 1 ? 's' : '') + ')';
+      btnCouches.title = t; btnCouches.setAttribute('aria-label', t);
+    }
+    layerPanel.addEventListener('change', majPastilleCouches);
+    majPastilleCouches();
+
+    // Panneau « Sélectionner un territoire » (bouton France, en bas à gauche).
+    const panneauTerritoires = panneauCarte('territoires-panel', 'gauche', 'Sélectionner un territoire', 'france', btnTerritoires);
+    panneaux.push(panneauTerritoires);
+    document.getElementById('territoires-panel-corps').innerHTML = `
+        <div class="territoires">
+          ${TERRITOIRES.map(t => `
+            <button type="button" class="territoire-btn" data-territoire="${t.cle}">
+              <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="${t.d}"/></svg>
+              <span>${t.nom}</span>
+            </button>`).join('')}
         </div>
-      </div>`;
+        `;
     // Bloc « navire » : injecté dans le popup de coordonnées (#coords-popup),
     // affiché seulement si l'emplacement cliqué est à moins de 100 m d'une AOT
     // existante. Au-delà, le risque de chevauchement est jugé négligeable et
@@ -1839,8 +2131,6 @@
       </ol>`;
     }
 
-    colonneD.appendChild(layerPanel);
-
     /* ---------- Changement de fond de carte (v2.36) ----------
        setStyle() remplace tout le style : sans précaution, il emporte nos
        sources et nos couches. transformStyle reprend du style sortant tout ce
@@ -1868,13 +2158,13 @@
         }
       });
       fondActuel = cle;
-      layerPanel.querySelectorAll('.fond-carte-btn').forEach(b => {
+      panneauFond.querySelectorAll('.fond-carte-btn').forEach(b => {
         const actif = b.dataset.fond === cle;
         b.setAttribute('aria-checked', actif ? 'true' : 'false');
         b.tabIndex = actif ? 0 : -1;
       });
     }
-    const boutonsFond = [...layerPanel.querySelectorAll('.fond-carte-btn')];
+    const boutonsFond = [...panneauFond.querySelectorAll('.fond-carte-btn')];
     boutonsFond.forEach((b, i) => {
       b.addEventListener('click', () => changerFond(b.dataset.fond));
       // Groupe de boutons radio : les flèches passent d'un fond à l'autre (ARIA APG).
@@ -1909,34 +2199,39 @@
       });
     }
 
-    function replier(panneau, ouvrir) {
-      const body = panneau.querySelector('.panel-body');
-      const tete = panneau.querySelector('.panel-header');
-      const chev = tete.querySelector('.panel-chevron');
-      body.style.display = ouvrir ? 'block' : 'none';
-      chev.textContent = ouvrir ? '▾' : '▸';
-      tete.setAttribute('aria-expanded', ouvrir ? 'true' : 'false');
-      if (surColonneDepliee) surColonneDepliee();   // v2.49 : boutons de carte
+    /* v2.32 : les couches s'ouvraient repliées pour laisser voir la carte
+       d'abord. v2.52 : même principe — les panneaux sont fermés au départ,
+       les couches restent toutes chargées et affichées, les pastilles ✓ / ✗
+       continuent d'être renseignées. */
+
+    /* ---------- Sélecteur de territoires (v2.52) ----------
+       Un clic recadre la carte sur le territoire et referme le panneau.
+       Décision de Nicolas du 27/11/2026 : en outre-mer, la carte se recadre
+       ET annonce que le service n'y est pas encore ouvert — rien n'y est
+       encore vérifié (couches AMIDOMAR des seuls départements pilotes). Pas
+       de message pour la France hexagonale ni pour la Corse. */
+    const messageTerritoire = document.createElement('div');
+    messageTerritoire.id = 'territoire-message';
+    messageTerritoire.setAttribute('role', 'status');
+    messageTerritoire.hidden = true;
+    messageTerritoire.innerHTML = `<p>🚧 En construction : AMIDOMAR n'est pas encore disponible dans ce territoire.</p>
+      <button type="button" title="Fermer le message" aria-label="Fermer le message">&times;</button>`;
+    messageTerritoire.querySelector('button').addEventListener('click', () => { messageTerritoire.hidden = true; });
+    wrap.appendChild(messageTerritoire);
+    function allerAuTerritoire(cle) {
+      const t = TERRITOIRES.find(x => x.cle === cle);
+      if (!t) return;
+      const [o, s, e, n] = t.bbox;
+      map.fitBounds([[o, s], [e, n]], { padding: 40, duration: 0 });
+      messageTerritoire.hidden = !t.outremer;
     }
-    document.querySelectorAll('.panel-header').forEach(h => {
-      const bascule = () => {
-        const p = h.parentElement;
-        replier(p, p.querySelector('.panel-body').style.display === 'none');
-      };
-      h.addEventListener('click', bascule);
-      // v2.32 : le bandeau porte role="button" et tabindex — depuis que le panneau
-      // s'ouvre replié, c'est le SEUL accès aux couches : il doit répondre à Entrée
-      // et à Espace comme un vrai bouton (RGAA 7.3, WCAG 2.1.1).
-      h.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); bascule(); }
+    panneauTerritoires.querySelectorAll('.territoire-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        allerAuTerritoire(b.dataset.territoire);
+        basculerPanneau(panneauTerritoires, false);
+        btnTerritoires.focus();
       });
     });
-    // v2.32 : état initial REPLIÉ (demande de Nicolas, 29/10/2026). La colonne de
-    // droite n'occupe plus la moitié de la hauteur d'écran au premier affichage :
-    // l'usager voit la carte d'abord, et déplie les couches s'il en a besoin. Les
-    // couches restent toutes chargées et affichées — c'est la LISTE qui est repliée,
-    // pas les couches elles-mêmes ; les pastilles ✓/✗ continuent d'être renseignées.
-    replier(layerPanel, false);
 
     /* ---------- Estimation de la colonne d'eau à marée haute (v2.6) ----------
        Approximation assumée (décision de Nicolas, 25/09/2026) :
@@ -2165,60 +2460,28 @@
     guide.addEventListener('click', e => { if (e.target === guide) fermerGuide(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerGuide(); });
 
-    const rouvrir = document.createElement('button');
-    rouvrir.id = 'guide-rouvrir';
-    rouvrir.textContent = '?';
-    rouvrir.title = 'Revoir le fonctionnement de la carte';
-    rouvrir.setAttribute('aria-label', 'Revoir le fonctionnement de la carte');
-    rouvrir.addEventListener('click', () => ouvrirGuide());
-    const ctrlRouvrir = document.createElement('div');
-    ctrlRouvrir.className = 'maplibregl-ctrl maplibregl-ctrl-group';
-    ctrlRouvrir.appendChild(rouvrir);
-    /* v2.49 : boutons de carte (zoom, boussole, « me localiser », « ? ») EN BAS
-       À DROITE sur ordinateur, comme Google Maps et Citymapper : à l'opposé du
-       panneau du point, qui occupe désormais toute la hauteur à gauche et les
-       recouvrait. Les décaler à droite du panneau les aurait fait sauter à
-       chaque ouverture. Sur téléphone (≤ 700 px), le volet occupe le bas :
-       ils restent en haut à gauche. Les éléments sont déplacés tels quels
-       (mêmes écouteurs), d'un coin de MapLibre à l'autre.
-       Ordre de haut en bas : « ? », me localiser, zoom, puis l'échelle. */
-    const ECRAN_TELEPHONE = window.matchMedia ? window.matchMedia('(max-width:700px)') : { matches:false };
+    /* Le bouton « ? » qui rouvre ce guide est créé avec les autres boutons
+       de carte (v2.52), à gauche de la recherche. */
+    /* v2.49 : sur téléphone, le volet du point occupe le bas de l'écran.
+       v2.52 : les boutons du bas (plein écran, zoom) et celui des territoires
+       y rejoignent donc la colonne de droite, sous « Fond de carte » et
+       « Couches ». Ils sont déplacés tels quels (mêmes écouteurs) ; seule
+       l'échelle reste en bas à droite. */
     function placerOutilsCarte() {
-      const outils = [ctrlRouvrir, ctrlLocalisation._container, ctrlNavigation._container].filter(Boolean);
       if (ECRAN_TELEPHONE.matches) {
-        const coin = wrap.querySelector('.maplibregl-ctrl-top-left');
-        if (!coin) return;
-        [ctrlNavigation._container, ctrlLocalisation._container, ctrlRouvrir]
-          .forEach(el => { if (el) { el.style.marginRight = ''; coin.appendChild(el); } });
-        limiterHauteurPanneau();   // le volet s'arrête sous ces boutons
+        ctrlDroite.el.append(ctrlTerritoires.el, colonneBas);
       } else {
-        const coin = wrap.querySelector('.maplibregl-ctrl-bottom-right');
-        if (!coin) return;
-        // Devant l'échelle, dans l'ordre de la liste.
-        let ref = [...coin.children].find(c => !outils.includes(c)) || null;
-        outils.slice().reverse().forEach(el => { coin.insertBefore(el, ref); ref = el; });
-        decalerOutilsCarte();
-        limiterHauteurPanneau();
+        ctrlBas.el.appendChild(colonneBas);
+        const coinBG = wrap.querySelector('.maplibregl-ctrl-bottom-left');
+        if (coinBG && ctrlTerritoires.el.parentElement !== coinBG) coinBG.appendChild(ctrlTerritoires.el);
       }
-    }
-    /* La colonne « Couches affichées », dépliée, descend sur le bord droit :
-       si elle atteint les boutons, ils passent à sa gauche. Ce déplacement suit
-       un geste de l'usager (déplier la colonne), il ne surprend pas. */
-    function decalerOutilsCarte() {
-      const outils = [ctrlRouvrir, ctrlLocalisation._container, ctrlNavigation._container].filter(Boolean);
-      outils.forEach(el => { el.style.marginRight = ''; });
-      if (ECRAN_TELEPHONE.matches || !outils.length) return;
-      const col = colonneD.getBoundingClientRect();
-      const haut = outils[0].getBoundingClientRect().top;
-      if (col.height && col.bottom > haut - 8) {
-        const decalage = Math.round(wrap.getBoundingClientRect().right - col.left + 10);
-        outils.forEach(el => { el.style.marginRight = decalage + 'px'; });
-      }
+      panneaux.forEach(q => { if (!q.hidden) placerPanneau(q); });
+      suivreAttribution();
+      limiterHauteurPanneau();
     }
     if (ECRAN_TELEPHONE.addEventListener) ECRAN_TELEPHONE.addEventListener('change', placerOutilsCarte);
     placerOutilsCarte();
-    surColonneDepliee = decalerOutilsCarte;
-    function placerRouvrir() { decalerOutilsCarte(); }
+    function placerRouvrir() { placerOutilsCarte(); }
     /* v2.42 : le panneau du point s'arrête sous le champ de recherche. Ancré
        en bas et grandissant vers le haut, il finissait par recouvrir le champ
        (point ouvert des tests depuis la v2.38) : l'usager devait le réduire
@@ -2230,9 +2493,9 @@
       const p = document.getElementById('coords-popup');
       const r = wrap.querySelector('.cartefacile-ctrl-search');
       if (!p || !r || !p.style || typeof p.style.setProperty !== 'function') return;
-      // v2.49 : sur téléphone, les boutons de carte restent en haut à gauche,
-      // sous la recherche : le volet s'arrête sous le dernier (le « ? »).
-      const coinHaut = ECRAN_TELEPHONE.matches ? wrap.querySelector('.maplibregl-ctrl-top-left') : null;
+      // v2.52 : sur téléphone, le volet s'arrête sous la colonne de boutons
+      // de droite (fond, couches, territoires, plein écran, zoom).
+      const coinHaut = ECRAN_TELEPHONE.matches ? ctrlDroite.el : null;
       const bas = Math.max(r.getBoundingClientRect().bottom, coinHaut ? coinHaut.getBoundingClientRect().bottom : 0);
       const libre = window.innerHeight - 40 - bas - 12;   // 40 px : ancrage bas du panneau
       p.style.setProperty('--panneau-hauteur-max', Math.max(240, Math.round(libre)) + 'px');

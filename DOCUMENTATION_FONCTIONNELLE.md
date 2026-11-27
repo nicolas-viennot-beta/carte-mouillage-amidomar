@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.51 (novembre 2026)  
+**Version:** 2.52 (novembre 2026)  
 **Dernière mise à jour:** 27 novembre 2026  
 **URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
 
@@ -27,26 +27,29 @@ La **Carte AMIDOMAR** est un outil d'aide au choix d'un emplacement de mouillage
 
 ## 2. Disposition de l'interface
 
-### Gauche — Contrôles cartographiques
-> *(v2.49)* Seule la **recherche** reste en haut à gauche sur ordinateur. Zoom, orientation, géolocalisation et aide passent **en bas à droite**, au-dessus de l'échelle, dans cet ordre de haut en bas : aide « ? », géolocalisation, zoom +/−, orientation. C'est la disposition de Google Maps et de Citymapper : les outils de carte à l'opposé du panneau du point, qui occupe désormais toute la hauteur à gauche et les recouvrait. Quand la colonne « Couches affichées » dépliée descend jusqu'à eux, ils passent à sa gauche (déplacement déclenché par le geste de l'usager). **Sur téléphone** (≤ 700 px), ils restent en haut à gauche sous la recherche, et le volet du point s'arrête sous le dernier d'entre eux. Mise en œuvre : `placerOutilsCarte` (déplace les éléments MapLibre d'un coin à l'autre, au chargement et au passage du seuil de 700 px), `decalerOutilsCarte` ; le « ? » est un groupe de contrôles MapLibre comme les autres.
+### Boutons de carte, façon cartes.gouv.fr *(v2.52)*
+> Décision de Nicolas du 27/11/2026 : reprendre l'ergonomie de [cartes.gouv.fr/explorer-les-cartes](https://cartes.gouv.fr/explorer-les-cartes/) (capture annotée, points 1 à 5). Tous les boutons suivent le même gabarit, relevé sur cartes.gouv.fr le 27/11/2026 : **carré de 48 px**, fond blanc, picto 24 px **Bleu France `#000091`**, coins de 4 px, ombre légère. Le bouton dont le panneau est ouvert passe en plein Bleu France. Pictos : ceux de cartes.gouv.fr (jeu d'icônes du DSFR, Remix Icon, licence Apache 2.0), recopiés en SVG dans le code. Voir §4.9.
 
-- 🔍 **Recherche** — un seul champ pour localiser : commune, lieu-dit ou **coordonnées GPS** (voir §4.6). Depuis la **v2.36**, présentation alignée sur celle de cartes.gouv.fr/explorer-les-cartes (barre de recherche DSFR en grande taille), placeholder « Lieu ou Coordonnées GPS » — voir §4.6, « Présentation du champ »
-- 🔍 **Zoom** — agrandissement/réduction
-- 🧭 **Orientation** — rotation de la carte
-- 📍 **Géolocalisation** — position de l'usager
-- ❓ **Aide** — réouvre la modale de marche à suivre
-- ~~🗺️ **Fond de plan** (bas)~~ — retiré en **v2.36** : le choix du fond est désormais en bas de la colonne « Couches affichées » (voir ci-dessous)
+| Où | Bouton | Rôle |
+|---|---|---|
+| Haut gauche | ❓ **Aide** | à **gauche de la recherche**, sur la même ligne (à la place du bouton menu de cartes.gouv.fr) ; rouvre la modale de marche à suivre |
+| Haut gauche | 🔍 **Recherche** | commune, lieu-dit ou **coordonnées GPS** (voir §4.6) — présentation cartes.gouv.fr depuis la v2.36, placeholder « Lieu ou Coordonnées GPS » |
+| Haut droite | 🗺️ **Fond de carte** | ouvre le panneau des fonds : **Simple** (Plan IGN) et **Aérienne** (photographie, fond à l'ouverture depuis la v2.51) — voir §4.7 |
+| Haut droite | 📚 **Couches** | ouvre le panneau des couches (même contenu que l'ancien bandeau « Couches affichées », légende ✓ / ✗ comprise) ; une **pastille** porte le nombre de couches cochées |
+| Bas droite | ⛶ **Plein écran** | au-dessus du zoom ; met la page entière en plein écran (le bandeau RF s'efface, la mention de prototype reste) ; second clic pour sortir. Absent quand le navigateur ne le permet pas (iPhone, carte embarquée sans autorisation) |
+| Bas droite | ➕ ➖ **Zoom** | deux boutons collés ; grisés aux zooms extrêmes. L'**échelle** est à leur gauche |
+| Bas gauche | 🇫🇷 **Territoires** | ouvre la grille des territoires (silhouettes) — voir §4.10 |
 
-### Droite — Panneau latéral
-- **« Couches affichées »** — légende avec état des sources, **repliée au démarrage** *(v2.32)*. Le bandeau bleu porte à droite un chevron en pastille (24 px, cadre blanc sur `#003189`) : ▸ replié, ▾ déplié. Le bandeau est un bouton à part entière — `role="button"`, `tabindex="0"`, `aria-expanded` tenu à jour, réponse à Entrée et à Espace — parce qu'il est devenu le seul accès à la liste des couches. Replier la liste **ne masque aucune couche** : les couches restent chargées et affichées, et les pastilles d'état ✓/✗ continuent d'être renseignées derrière le repli
-  - *(v2.36)* Le bandeau porte à gauche du titre le **picto « Cartes »** (pile de calques, 18 px, blanc) — celui du bouton de l'ancien sélecteur de fond de carte de carte-facile.
-  - *(v2.36)* **Fond de carte**, tout en bas du panneau, sous la légende ✓/✗ : deux vignettes côte à côte, **Simple** (Plan IGN) et **Aérienne** (photographie). *(v2.51)* La carte s'ouvre sur **Aérienne**. Le fond actif est encadré en Bleu France `#000091`, libellé en gras. Groupe de boutons radio (`role="radiogroup"`, `role="radio"`, `aria-checked`) : Tab entre dans le groupe sur le fond actif, les flèches passent d'un fond à l'autre. Comme le reste du panneau, ce bloc est **masqué tant que le panneau est replié**. Changer de fond **conserve toutes les couches AMIDOMAR** (voir §4.7)
+- **Retirés en v2.52** : « me localiser » (géolocalisation) et la boussole (orientation), ainsi que le bandeau bleu « Couches affichées » de la colonne de droite. La carte ne tourne de toute façon qu'au clic droit maintenu.
+- **Panneaux** : ceux de droite (Fond de carte, Couches) s'ouvrent **à gauche des boutons**, alignés sur le haut de la colonne ; celui des territoires **à droite de son bouton**, aligné sur son bas. En-tête bleu clair `#E3E3FD` de 48 px (picto, titre, croix), corps blanc qui défile. Un seul panneau ouvert par côté. **Fermés au chargement** (comme le bandeau des couches depuis la v2.32) : les couches restent toutes chargées et affichées, les pastilles ✓ / ✗ continuent d'être renseignées. Échap ou la croix referment et rendent le focus au bouton.
+- **Sur téléphone** (≤ 700 px) : boutons de 40 px ; le « ? » reste à gauche de la recherche ; tous les autres forment **une colonne à droite**, dans cet ordre : fond, couches, territoires, plein écran, zoom (le volet du point occupe le bas de l'écran et les aurait recouverts). Le volet s'arrête sous cette colonne. Un seul panneau ouvert à la fois, étiré sur la largeur. L'échelle reste en bas à droite.
+- ~~v2.49 : zoom, orientation, géolocalisation et aide en bas à droite~~ et ~~v2.36 : fond de carte en bas de « Couches affichées »~~ — remplacés par la disposition ci-dessus.
 
-Le panneau « Mon mouillage » (supprimé en v1.2), le formulaire intégré au popup (v1.2 à v2.2) puis le bloc de droite « Calcul rayon d'évitage » (v2.3 et v2.4) ont été successivement abandonnés : depuis **v2.5**, le formulaire du rayon d'évitage est dans le bloc de proximité de la modale centrale (voir §4.0 C6 et §4.2). La colonne de droite ne contient plus que « Couches affichées ».
+Le panneau « Mon mouillage » (supprimé en v1.2), le formulaire intégré au popup (v1.2 à v2.2) puis le bloc de droite « Calcul rayon d'évitage » (v2.3 et v2.4) ont été successivement abandonnés : depuis **v2.5**, le formulaire du rayon d'évitage est dans le bloc de proximité de la modale centrale (voir §4.0 C6 et §4.2). Depuis la **v2.52**, il n'y a plus de colonne de droite permanente : les couches s'ouvrent depuis le bouton « Couches ».
 
 ### Centre
 - **Carte interactive** — affichage des couches, clics pour saisir un emplacement
-- **Popup de coordonnées** (bas à gauche) — deux commandes en haut à droite depuis la **v2.27** : « Réduire ▾ » et « Effacer le point ✕ » (anciennement « Fermer »). Réduit, le popup devient une barre d'une ligne, au même endroit, portant le nombre de points à vérifier et les coordonnées ; cliquer dessus le redéploie. Depuis la **v2.32**, les deux chevrons de ce panneau sont eux aussi dessinés en pastille, comme celui du bandeau de droite : cadre gris et chiffre Bleu France sur « Réduire » (20 px), cadre et fond Bleu France sur la barre réduite (22 px). Voir §4.2
+- **Popup de coordonnées** (bas à gauche ; *v2.52* : à 66 px du bord au lieu de 16 px, à droite du bouton des territoires, comme les panneaux de gauche de cartes.gouv.fr — sur téléphone, inchangé) — deux commandes en haut à droite depuis la **v2.27** : « Réduire ▾ » et « Effacer le point ✕ » (anciennement « Fermer »). Réduit, le popup devient une barre d'une ligne, au même endroit, portant le nombre de points à vérifier et les coordonnées ; cliquer dessus le redéploie. Depuis la **v2.32**, les deux chevrons de ce panneau sont eux aussi dessinés en pastille, comme celui du bandeau de droite : cadre gris et chiffre Bleu France sur « Réduire » (20 px), cadre et fond Bleu France sur la barre réduite (22 px). Voir §4.2
 
 ---
 
@@ -704,7 +707,7 @@ Appelé **deux fois** : dès la pose du marqueur, pour que le point soit visible
 **Une seule interrogation par clic.** `interrogerProfondeur()` est lancée une fois au traitement du clic ; la même promesse alimente l'estimation de colonne d'eau (§4.2) **et** le peloton `Promise.all` des zonages. `chargerPortsRAM()` sort donc de sa condition « AOT à moins de 100 m », la borne haute étant désormais nécessaire à l'affichage.
 
 ### 4.5 État des sources cartographiques
-Bandeau « Couches affichées » avec icônes:
+Panneau « Couches » (bouton pile, en haut à droite, depuis la v2.52 ; bandeau « Couches affichées » auparavant) avec icônes:
 
 | Icône | Signification |
 |-------|---------------|
@@ -812,9 +815,9 @@ Mesures relevées le 6 novembre 2026 sur cartes.gouv.fr/explorer-les-cartes (bar
 
 Le bouton ✕ d'effacement reste à l'intérieur du champ, à droite. Le déroulant de résultats n'est pas restylé.
 
-### 4.7 Fond de carte — choix dans la colonne de droite *(v2.36)*
+### 4.7 Fond de carte *(v2.36 ; bouton « Fond de carte » depuis la v2.52)*
 
-**Ce que voit l'usager** — voir §2 : deux vignettes, Simple et Aérienne, en bas de « Couches affichées ».
+**Ce que voit l'usager** — voir §2 : le bouton « Fond de carte » (picto carte, en haut à droite) ouvre un panneau listant les deux fonds, une ligne chacun : vignette de 48 px, nom, coche ✓ et cadre Bleu France sur le fond actif. Groupe de boutons radio (`role="radiogroup"`, `role="radio"`, `aria-checked`) : Tab entre sur le fond actif, les flèches passent d'un fond à l'autre. *(v2.36 à v2.51 : deux vignettes côte à côte en bas de « Couches affichées ».)*
 
 **Fond à l'ouverture** *(v2.51, demande de Nicolas du 27/11/2026)* — la carte s'ouvre sur **Aérienne** (constante `FOND_DEFAUT`, qui fixe à la fois le style de départ de la carte et le fond coché). La photo aide le plaisancier à reconnaître son mouillage (côte, roches, bateaux). Rien d'autre ne change : `sourcesFond` relève au démarrage les sources du fond affiché (`Ortho IGN`, `plan_ign`), la détection terre / mer lit toujours la carte fantôme sur Simple. **Limite constatée le 27/11/2026** : au large, hors de l'emprise des prises de vue IGN (vers 15 km de la côte, ex. 47.62, -3.80 au zoom 14), le serveur renvoie des tuiles **blanches** — la mer y paraît blanche. Sans effet sur les mouillages, tous près de la côte ; l'usager peut repasser en Simple. Libellés lus dans le style lui-même (`metadata.fr.name`), vignettes `CarteFacile.mapThumbnails`.
 
@@ -856,6 +859,26 @@ La **carte fantôme** de détection terre/mer (§4.4) n'est pas concernée : ell
 
 ---
 
+### 4.9 Boutons de carte façon cartes.gouv.fr *(v2.52)*
+
+**Ce que voit l'usager** — voir §2 (tableau des boutons).
+
+**Pourquoi** — décision de Nicolas du 27/11/2026 : l'usager retrouve les repères de la carte de l'État (mêmes boutons, mêmes pictos, mêmes panneaux) sans réapprendre une interface. Option écartée : embarquer les extensions Géoplateforme de cartes.gouv.fr, prévues pour OpenLayers (autre bibliothèque de carte), donc une dépendance lourde.
+
+**Mise en œuvre** — les boutons sont dessinés dans `index.html` (classe `.amd-btn`, fonctions `boutonCarte`, `controleCarte`) plutôt que restylés depuis ceux de MapLibre : un seul gabarit pour tous. Ils sont posés dans les coins de MapLibre (`top-left`, `top-right`, `bottom-right`, `bottom-left`). Zoom : `map.zoomIn()` / `map.zoomOut()`. Plein écran : `document.documentElement.requestFullscreen()` — la page entière et non la seule carte, parce que le panneau du point et les fenêtres sont posés hors de la carte. Panneaux : `panneauCarte`, `basculerPanneau`, `placerPanneau`. Sur téléphone, `placerOutilsCarte` déplace le bouton des territoires et la colonne plein écran / zoom dans la colonne de droite (mêmes éléments, mêmes écouteurs). L'attribution court sur toute la largeur du bas de la carte : sa hauteur réelle est mesurée (`suivreAttribution`) pour poser le bouton des territoires au-dessus. La recherche ne réserve plus la place d'une colonne de droite : `min(545 px, 100vw − 140 px)` sur ordinateur, `100vw − 116 px` sur téléphone.
+
+**Mesures relevées sur cartes.gouv.fr** (27/11/2026) : boutons 48 × 48, fond `#FFFFFF`, picto `#000091`, coins 4 px, ombre `0 1px 3px rgba(0,0,18,.16)` ; bouton actif `#000091`, picto `#F5F5FE` ; en-tête de panneau 48 px, `#E3E3FD`, titre 16 px `#000091` ; ombre de panneau `0 3px 9px rgba(0,0,18,.16)`.
+
+### 4.10 Sélecteur de territoires *(v2.52)*
+
+**Ce que voit l'usager** — le bouton France (en bas à gauche) ouvre une grille de 8 territoires, chacun avec sa silhouette : France hexagonale, Corse, Guadeloupe, Martinique, Guyane, La Réunion, Saint-Pierre-et-Miquelon, Mayotte. Un clic recadre la carte sur le territoire et referme le panneau.
+
+**Outre-mer** — décision de Nicolas du 27/11/2026 : au clic sur un territoire d'outre-mer, la carte se recadre **et** affiche, sous la recherche, le message « 🚧 En construction : AMIDOMAR n'est pas encore disponible dans ce territoire. » (bord orange `#B34000`, refermable par sa croix). Pas de message pour la France hexagonale ni pour la Corse ; choisir l'un d'eux efface le message. Raison : les couches propres d'AMIDOMAR (AOT, ZMEL, ports, règles locales DDTM) ne couvrent que les départements pilotes, et la couverture outre-mer des autres couches n'a pas été vérifiée. Ce message remplace la mention « départements pilotes » proposée au départ.
+
+**Territoires retenus** — ceux où le domaine public maritime relève de l'État. Écartés : Polynésie française, Nouvelle-Calédonie, Wallis-et-Futuna (compétence propre de ces collectivités) ; Saint-Barthélemy et Saint-Martin non retenus faute de vérification.
+
+**Silhouettes et recadrage** — contours IGN **Admin Express COG 2018** (Licence ouverte) : départements via le jeu `france-geojson` (version avec outre-mer), Saint-Pierre-et-Miquelon via geo.api.gouv.fr (contours des communes). Simplifiés (Douglas-Peucker) pour une vignette de 40 px, îlots invisibles retirés, et recopiés dans `index.html` (constante `TERRITOIRES`, environ 20 ko) : aucun appel réseau. L'emprise de chaque territoire (`bbox`) sert au recadrage (`map.fitBounds`, marge 40 px). Le picto du bouton est la silhouette de la France hexagonale en contour. Script de génération conservé hors dépôt (scratchpad de la session du 27/11/2026) ; à refaire si un contour change.
+
 ## 5. Couches cartographiques
 
 ### Protection de la nature
@@ -889,7 +912,7 @@ Non affiché : le flux combiné « posidonie + zostères 2022 » (`eco_met_herbi
 - 🔴 **AOT de mouillage existantes** (libellé depuis v2.4 ; « AOT existantes » auparavant) — **248 positions simulées, fictives**, rejouées en **v2.32** sur 8 sites des DDTM **22, 29, 56 et 83**, à raison de 62 par département : Paimpol–Bréhat et Erquy–Saint-Cast (22), rade de Brest et baie de Douarnenez (29), baie de Quiberon et golfe du Morbihan (56), golfe de Saint-Tropez et rade d'Hyères (83). Chaque position est posée **entre 100 et 200 m du trait terre-mer du Shom**, distance mesurée sur le service lui-même et conservée dans la propriété `distance_cote_m` (voir `data/SOURCES.md` §10 pour la méthode). Dans le Var, **50 des 62 positions sont à l'intérieur des 5 zones de mouillage autorisées** de Saint-Tropez, réparties au prorata des capacités déclarées ; les 12 autres sont en rade d'Hyères, hors zone cartographiée. Propriétés portées : `ref`, `site`, `departement`, `longueur_navire`, `distance_cote_m`, et `zone_autorisee` pour les seules positions varoises en zone
 
 ### Couches interrogées sans être affichées
-Ces sources n'apparaissent pas dans le panneau « Couches affichées » : elles ne sont jamais dessinées, seulement interrogées au point cliqué.
+Ces sources n'apparaissent pas dans le panneau « Couches » : elles ne sont jamais dessinées, seulement interrogées au point cliqué.
 - **Trait terre-mer (Shom, LIMTM)** *(v2.14)* — arbitre le verdict terre/mer, voir §4.4.2. France métropolitaine, millésime 2021. Citation obligatoire portée par l'attribution de la carte.
 - **Natures de fond au 1/50 000 (Shom)** *(v2.15)* — nature du fond et conseil d'ancrage au clic, voir §4.4bis. **Couverture partielle** (3 % des points testés en Côtes-d'Armor, 100 % dans le Morbihan). Citation obligatoire portée par l'attribution.
 - **APB (Géoplateforme, WFS)** — vérification bloquante, voir §4.3bis. La couche APB est par ailleurs affichable, elle, en WMTS.
@@ -981,7 +1004,7 @@ Les flux du cadastre conchylicole n'ont **volontairement pas** de données de se
 - **Pas de données réelles versionnées** — les positions doivent être récupérées à l'exécution
 - **CSP:** `connect-src 'self' https:;` autorise les appels réseau vers n'importe quelle origine HTTPS (nécessaire pour interroger l'API Carto IGN, voir §4.3, et, depuis v2.6, l'API EMODnet Bathymetry, voir §4.2 — seules les coordonnées du point cliqué lui sont envoyées) ; aucun script tiers n'est chargé
 - **Mention de prototype** — visible en permanence, même en mode embed
-- **Géolocalisation:** Consentement navigateur, position ne quitte pas le poste
+- **Géolocalisation:** ~~Consentement navigateur, position ne quitte pas le poste~~ — bouton « me localiser » retiré en v2.52 : la carte ne demande plus la position de l'usager
 
 ### ⚠️ Recommandations
 - Ne jamais placer de clé d'accès privée dans les URLs (GRIST.url notamment)
@@ -1162,7 +1185,7 @@ https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/?vue=existant
 - [ ] Pas d'erreur bloquante en console
 
 ### ✅ 11. Proximité AOT et calcul du rayon d'évitage *(v2.7, v2.8)*
-- [ ] Au chargement → la colonne de droite ne contient que « Couches affichées » (plus de bloc « Calcul rayon d'évitage »)
+- [ ] Au chargement → plus de bloc « Calcul rayon d'évitage » ; *(v2.52)* plus de colonne de droite, seulement les boutons « Fond de carte » et « Couches »
 - [ ] Calcul pas fait : cliquer sur l'eau à moins de 100 m d'une AOT → le bloc environnement tient sur **une ligne** (« Aucune zone bloquante détectée sur cet emplacement. », ou titre Natura 2000/ZNIEFF) avec un bouton « Détails ▾ » ; dessous, bloc orange : « **D'autres mouillages sont enregistrés à proximité.** », « Vérifier que votre rayon d'évitage… », puis les champs longueur et colonne d'eau, chacun sur sa ligne ; rien sous le bloc orange
 - [ ] Cliquer sur « Détails ▾ » → le détail (mention des zonages non détectables, nom de la zone Natura 2000 le cas échéant) se déplie, le bouton devient « Masquer ▴ » ; recliquer le replie
 - [ ] *(v2.6)* Au clic, la colonne d'eau se **pré-remplit** en une seconde environ, avec la note « Estimation : profondeur ≈ … (EMODnet) + marée haute de vives-eaux ≈ … (port de référence : …, Shom). Modifiable. » ; le port cité est bien le plus proche ; en Méditerranée, marée haute de 0,2 à 0,3 m environ
@@ -1228,8 +1251,8 @@ https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/?vue=existant
 - [ ] La couche « Arrêtés de protection de biotope (APB) » apparaît dans « Protection de la nature », **cochée par défaut** ; la décocher la masque, la recocher la réaffiche
 - [ ] *(v2.4)* Les deux couches « Natura 2000 — habitats (SIC/ZSC) » et « Natura 2000 — oiseaux (ZPS) » restent deux entrées distinctes de la légende, **toutes deux cochées par défaut**
 - [ ] *(v2.4)* La couche AOT s'intitule « AOT de mouillage existantes et leur évitage »
-- [ ] *(v2.32)* Au chargement, le panneau « Couches affichées » est **replié** : seul le bandeau bleu est visible, son chevron affiche ▸
-- [ ] *(v2.32)* Cliquer le bandeau déplie la liste, le chevron passe à ▾ ; recliquer la replie
+- [ ] *(v2.32, bouton depuis v2.52)* Au chargement, le panneau « Couches » est **fermé** : seul le bouton pile est visible, avec sa pastille
+- [ ] *(v2.52)* Cliquer le bouton « Couches » ouvre le panneau (bouton en Bleu France) ; recliquer, × ou Échap le referme
 - [ ] *(v2.32)* Le bandeau est atteignable à la tabulation, affiche l'anneau de focus bleu, et répond à Entrée **et** à Espace
 - [ ] *(v2.32)* Panneau replié, les couches restent affichées sur la carte, et les pastilles ✓/✗ sont bien renseignées une fois la liste dépliée
 - [ ] *(v2.32)* Le chevron du bandeau bleu se voit d'un coup d'œil : pastille cadrée de 24 px, pas un simple caractère
@@ -1265,10 +1288,9 @@ https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/?vue=existant
 - [ ] *(v2.25.1)* Ouvrir une page d'amidomar.beta.gouv.fr qui embarque la carte (Première demande, Poursuite d'occupation, Renonciation) → la page s'affiche **en haut**, pas à la hauteur de l'iframe
 - [ ] *(v2.25.1)* Dans la carte embarquée, fermer puis rouvrir la marche à suivre avec ❓ → le bouton de fermeture reçoit bien le focus (navigation au clavier, `Échap` ferme) **sans** que la page parente ne défile
 
-### ✅ 18. Fond de carte *(colonne de droite depuis v2.36)*
-- [ ] Plus aucun bouton de sélecteur de fond en bas à gauche de la carte
-- [ ] Le bandeau « Couches affichées » porte le picto Cartes (pile de calques) à gauche du titre
-- [ ] Déplier « Couches affichées » → tout en bas, bloc « Fond de carte » avec deux vignettes **Simple** et **Aérienne** ; *(v2.51)* **Aérienne** encadré en bleu au chargement
+### ✅ 18. Fond de carte *(bouton « Fond de carte » depuis v2.52)*
+- [ ] Plus aucun sélecteur de fond flottant de carte-facile
+- [ ] Cliquer le bouton « Fond de carte » (picto carte, en haut à droite) → panneau « Fond de carte » avec deux lignes **Simple** et **Aérienne** ; *(v2.51)* **Aérienne** encadré en bleu et coché ✓ au chargement
 - [ ] À l'ouverture, la photographie s'affiche **et** les AOT, ports, ZMEL et zonages sont visibles dessus
 - [ ] Cliquer **Simple** → le plan IGN s'affiche, les couches restent visibles ; cocher/décocher une couche fonctionne toujours
 - [ ] Poser un point sur Simple, puis revenir en **Aérienne** → le point, son cercle et les couches sont toujours là
@@ -1276,6 +1298,16 @@ https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/?vue=existant
 - [ ] Aucune erreur console pendant les bascules
 
 ---
+
+### ✅ 25. Boutons de carte façon cartes.gouv.fr *(v2.52)*
+- [ ] « ? » à gauche de la recherche, même hauteur (48 px) ; il rouvre la marche à suivre
+- [ ] En haut à droite : « Fond de carte » puis « Couches » (pastille = nombre de couches cochées, qui change quand on coche / décoche)
+- [ ] En bas à droite : plein écran au-dessus de + / −, l'échelle à gauche ; plus de « me localiser » ni de boussole
+- [ ] Ouvrir « Couches » → panneau à gauche des boutons, en-tête bleu clair, bouton en Bleu France ; ouvrir « Fond de carte » le referme ; Échap ou × referment
+- [ ] Plein écran → bandeau RF masqué, mention de prototype visible ; second clic → sortie
+- [ ] Bouton France (en bas à gauche) → 8 territoires avec silhouette ; Guadeloupe → carte recadrée + message « 🚧 En construction… » ; Corse → recadrée, sans message
+- [ ] Point ouvert : le panneau du point ne recouvre aucun bouton (il commence à droite du bouton France)
+- [ ] Téléphone (390 px) : colonne à droite fond, couches, territoires, plein écran, zoom ; la recherche ne la touche pas ; un seul panneau à la fois
 
 ### ✅ 19. Règles locales — rattachement départemental *(v2.22)*
 - [ ] Cliquer dans l'eau en rade de Brest → bloc « RÈGLES LOCALES », mention « Emplacement rattaché à : Finistère (29) » à **droite** du titre, et **aucune** carte orange
@@ -1511,6 +1543,15 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.52 — 27 novembre 2026
+**Boutons de carte façon cartes.gouv.fr ; sélecteur de territoires**
+- Décision de Nicolas (27/11/2026), sur une capture annotée de cartes.gouv.fr/explorer-les-cartes (points 1 à 5) ; feu vert confirmé le même jour. Mesures et pictos relevés sur le site.
+- **1.** « ? » à gauche de la recherche, bouton de 48 px. **2.** Recherche : déjà au format cartes.gouv.fr (v2.36), elle ne réserve plus la place d'une colonne de droite. **3.** Le bandeau « Couches affichées » disparaît : boutons « Fond de carte » et « Couches » en haut à droite, chacun ouvrant un panneau à leur gauche ; pastille du nombre de couches. **4.** Plein écran au-dessus du zoom + / −, échelle à gauche ; « me localiser » et boussole retirés (précision de Nicolas). **5.** Sélecteur de territoires en bas à gauche, 8 territoires ; en outre-mer, message « 🚧 En construction : AMIDOMAR n'est pas encore disponible dans ce territoire. » (précision de Nicolas).
+- Écart à la proposition, signalé : le panneau du point commence à 66 px du bord au lieu de 16 px (ordinateur), sans quoi il recouvrait le bouton des territoires — c'est aussi le comportement des panneaux de gauche de cartes.gouv.fr.
+- Téléphone : une seule colonne de boutons à droite, le volet s'arrête dessous.
+- Aucune donnée ni texte des panneaux modifié. Silhouettes : contours IGN Admin Express (Licence ouverte), embarqués. Voir §2, §4.7, §4.9, §4.10.
+- Tests : `test_outils_carte_chromium.js` (§24) réécrit pour la nouvelle disposition (37 vérifications) ; `test_fond_recherche_chromium.js` (§18) adapté au panneau « Fond de carte ».
 
 ### v2.51 — 27 novembre 2026
 **La carte s'ouvre sur la photo aérienne**

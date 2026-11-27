@@ -20,11 +20,11 @@ jour est un geste délibéré, à faire en connaissance de cause.
 
 ## Disposition de l'écran
 
-- **À gauche, les contrôles de carte** : recherche, zoom, orientation,
-  géolocalisation, puis le bouton `?` qui rouvre la marche à suivre. Le
-  sélecteur de fond de plan est en bas à gauche.
-- **À droite, les panneaux** : « Mon mouillage » et « Couches affichées »,
-  remontés jusque sous l'en-tête puisque le haut-droite est libre.
+- **Boutons de carte façon cartes.gouv.fr** *(v2.52)* : le bouton `?` (rouvre
+  la marche à suivre) à gauche de la recherche ; « Fond de carte » et
+  « Couches » en haut à droite, chacun ouvrant son panneau ; plein écran et
+  zoom en bas à droite, avec l'échelle ; sélecteur de territoires en bas à
+  gauche (outre-mer : « en construction »).
 
 Il n'y a pas de bandeau de consigne au-dessus de la carte : la modale d'ouverture
 dit la même chose, mieux, et rend ensuite l'écran à l'usager.
@@ -130,7 +130,7 @@ visiteur : ne jamais placer de clé d'accès privée dans `GRIST.url`.
 
 ## État des sources cartographiques
 
-Le bandeau « Couches affichées » teste chaque source au chargement et affiche :
+Le panneau « Couches » teste chaque source au chargement et affiche :
 
 | Symbole | Signification |
 |---|---|
