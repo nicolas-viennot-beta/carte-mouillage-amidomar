@@ -102,6 +102,14 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   chk('commune [code postal, INSEE] de Saint-Tropez', JSON.stringify(q.p['champ_COM[]'])==='["83990","83119"]', JSON.stringify(q.p['champ_COM[]']));
   chk('lieu-dit de la zone', (q.p.champ_LIEU||[])[0]==='La Bouillabaisse', q.p.champ_LIEU);
   chk('Natura 2000 : true + nom du site', (q.p.champ_N2000||[])[0]==='true' && (q.p.champ_SITE||[])[0]==='Site de test');
+  // v2.55 : l'étiquette du point de vigilance Natura 2000 est « Zone sensible » ; le détail annonce toujours l'étude d'incidence.
+  const vigN = await page.evaluate(()=>{
+    const li=[...document.querySelectorAll('#env-block .env-vig-item')].find(x=>/Site Natura 2000/.test(x.querySelector('.env-vig-nom').textContent));
+    const bloc=document.querySelector('#env-block .env-vigilance .env-detail-bloc');
+    return { etiquette: li ? li.querySelector('.env-vig-etiquette').textContent.trim() : null, detail: bloc ? bloc.textContent : '' };
+  });
+  chk('point de vigilance Natura 2000 : étiquette « Zone sensible » (v2.55)', vigN.etiquette==='Zone sensible', vigN.etiquette);
+  chk('le détail annonce toujours l\'étude d\'incidence (v2.55)', /Une étude d'incidence sera réalisée/.test(vigN.detail), vigN.detail.slice(0,120));
   chk('nature du fond : « Sable ou vase »', (q.p.champ_FOND||[])[0]==='Sable ou vase', q.p.champ_FOND);
   chk('pas de rayon tant que le calcul n\'est pas fait', !q.p.champ_RAYON);
   await page.evaluate(()=>{ const s=(id,v)=>{const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true}));};

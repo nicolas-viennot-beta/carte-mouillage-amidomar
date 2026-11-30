@@ -1,7 +1,7 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.54 (novembre 2026)  
-**Dernière mise à jour:** 27 novembre 2026  
+**Version:** 2.55 (novembre 2026)  
+**Dernière mise à jour:** 30 novembre 2026  
 **URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
 
 ---
@@ -185,7 +185,7 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 >
 >    | Rang | Point | Étiquette | Détail |
 >    |---|---|---|---|
->    | 1 | « Site Natura 2000 » + noms des sites | Étude d'incidence | « Une étude d'incidence sera réalisée pour toute demande d'autorisation de mouillage sur une zone Natura 2000. » (v2.42) |
+>    | 1 | « Site Natura 2000 » + noms des sites | Zone sensible *(v2.55 ; avant : « Étude d'incidence »)* | « Une étude d'incidence sera réalisée pour toute demande d'autorisation de mouillage sur une zone Natura 2000. » (v2.42) |
 >    | 2 | « Herbier de posidonie », « Herbier de zostère … » quand le message OFB dit « espèce protégée » | Espèce protégée | message OFB tel quel + lien (§4.3quater) |
 >    | 3 | Autres herbiers, « Banc de maërl », « Coralligène » | Habitat fragile | message OFB, ou texte de la carte (maërl, coralligène) |
 >    | 3,5 | « Site sensible pour les oiseaux » ou « … pour les phoques » + nom du site et période (« période sensible : hiver ») | Période sensible | message OFB (Nav&Co) tel quel + source (§4.3quinquies, v2.43) |
@@ -1557,6 +1557,13 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.55 — 30 novembre 2026
+**Point de vigilance Natura 2000 : étiquette « Zone sensible »**
+- Demande de Nicolas (23/11/2026), solution validée le 30/11/2026 : dans les points de vigilance, l'étiquette à droite de « Site Natura 2000 » passe de « Étude d'incidence » à « Zone sensible », la même que pour la ZNIEFF.
+- Le détail déplié (« Ce que ça implique ») ne change pas : « Une étude d'incidence sera réalisée pour toute demande d'autorisation de mouillage sur une zone Natura 2000. »
+- Conséquence assumée par Nicolas : l'étude d'incidence ne se lit plus sur la ligne repliée, seulement dans le détail. Natura 2000 et ZNIEFF portent la même étiquette ; le nom du point les distingue.
+- Aucune donnée modifiée, lien de préremplissage inchangé. Tests : deux contrôles ajoutés à `test_preremplissage_dn_chromium.js` (TESTS_FONCTIONNELS.md §23.2). Voir §4.0, tableau des points de vigilance.
 
 ### v2.54 — 27 novembre 2026
 **Un clic à terre efface le point précédent**

@@ -116,6 +116,10 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **30/11/2026** — Arbitrage de Nicolas (v2.55) : l'étiquette du point de
+  vigilance Natura 2000 est « Zone sensible », comme la ZNIEFF ; l'étude
+  d'incidence n'est annoncée que dans le détail. L'étiquette qualifie la
+  zone, la conséquence se lit en dépliant.
 - **20/11/2026** — Réponses de la DDTM 56 sur les zones du Morbihan (v2.50) :
   7 des 15 zones importées de sa couche SIG n'étaient plus délivrées (Belle-Île,
   Gâvres, ria d'Étel). Piège : une couche SIG transmise par une DDTM n'est pas

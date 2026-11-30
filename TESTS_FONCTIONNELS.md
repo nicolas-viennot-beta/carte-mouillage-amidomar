@@ -23,7 +23,11 @@ fonctionnalité correspondante a réellement disparu.
 dit ce qu'ils ne couvrent pas. **Les réécrire de zéro n'est plus nécessaire** :
 les compléter l'est.
 
-**Dernière exécution : 27 nov. 2026 (v2.54) — un clic à terre efface le point précédent.**
+**Dernière exécution : 30 nov. 2026 (v2.55) — point de vigilance Natura 2000 : étiquette « Zone sensible ».**
+- §6 **OK**, §10 **59/59** Node ; Chromium **21/22** au premier passage (§10.7 « virgule ambiguë », l'aléa connu du géocodeur), puis **22/22**. §15 **13/13**, §16 **OK**, §17 + §19 + §21.1 **84/84**, §17.5 **17/17**, §18 **29/29**, §19.2 **9/9**, §20 **25/25**, §20 bis **19/19**, §21.4 **17/17**, §22 **24/24**, **§23 31/31** (2 contrôles ajoutés, §23.2 point 5), §24 **37/37**, §25 **17/17**, §26 **13/13**.
+- **Vérifié en réel en local** (navigateur intégré, réseau ouvert) : Riantec — Les Salles (47.70555, -3.31865) → bandeau vert, points de vigilance « Site Natura 2000 — Massif dunaire Gâvres-Quiberon et zones humides associées » [Zone sensible] et « ZNIEFF » [Zone sensible] ; le détail annonce toujours l'étude d'incidence. Aucune erreur JavaScript.
+
+**Exécution précédente : 27 nov. 2026 (v2.54) — un clic à terre efface le point précédent.**
 - §6 **OK**, §10 **59/59** Node et **22/22** Chromium, §15 **13/13**, §16 **OK**, §17 + §19 + §21.1 **84/84**, §17.5 **17/17**, §18 **29/29**, §19.2 **9/9**, §20 **25/25**, §20 bis **19/19**, §21.4 **17/17**, §22 **24/24**, §23 **29/29**, §24 **37/37**, §25 **17/17**, **§26 (nouveau) 13/13**. Aucun échec au premier passage, sur le code fusionné avec la v2.53.
 - `test_terre_chromium.js` lancé aussi sur la version d'avant la correction : **5 échecs**, qui reproduisent le défaut vu en ligne (repère restant, position retenue, étape cochée, phrase « hors zone » restante). Il prouve donc la correction.
 - **Vérifié en réel en local** (navigateur intégré, réseau ouvert, Shom réel, fond Aérienne) : Riantec — Stervins, clic dans la zone → bandeau vert, coordonnées, repère ; clic sur les maisons au-dessus → « vous êtes à terre » seul, 0 repère, position vide, étape « en cours », pas de phrase « hors zone » ; nouveau clic dans la zone → bandeau vert et repère reviennent (vérifié avant fusion). Aucune erreur JavaScript.
@@ -3247,6 +3251,7 @@ Dernière exécution : 20 nov. 2026 — 24/24.*
 2. Lien `https://demarche.numerique.gouv.fr/commencer/<démarche>?…` avec : GPS `43.267800, 6.622800` ; département `83` ; commune `[]=83990&[]=83119` (Saint-Tropez) ; lieu-dit « La Bouillabaisse » ; Natura `true` + nom du site ; fond « Sable ou vase ».
 3. Pas de rayon tant que le calcul n'est pas fait ; après saisie 8 m / 4 m → rayon `14`.
 4. Aucune donnée du navire (longueur, colonne, immatriculation) dans le lien.
+5. *(v2.55)* Au même point, le point de vigilance « Site Natura 2000 » porte l'étiquette « **Zone sensible** » (plus « Étude d'incidence ») ; le détail contient toujours « Une étude d'incidence sera réalisée… ».
 
 ### 23.3 Hors zone (Var en brouillon : coordonnées affichées)
 1. 43.20, 6.70, Natura vérifié vide, fond « Graviers » : Natura `false` sans nom de site ; pas de nature du fond ; ni commune ni lieu-dit.
