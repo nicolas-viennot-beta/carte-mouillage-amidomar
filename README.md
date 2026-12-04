@@ -168,7 +168,7 @@ simulées ; elles proviendront d'un fichier Grist.
 
 Vérifiées comme fonctionnelles : Natura 2000 (SIC et ZPS), parcs naturels marins,
 ZNIEFF marines, réserves naturelles nationales, aires marines protégées,
-informations portuaires du SHOM, ZMEL (couche nationale Cerema/CACEM, 647 zones),
+informations portuaires du SHOM, ZMEL (couche nationale Cerema / Géolittoral, millésime 2026, 701 contours),
 cultures marines (cadastres conchylicoles des DDTM) et, depuis la v2.39, les
 habitats sensibles de l'OFB : herbiers de zostères et de posidonie, bancs de
 maërl, coralligène (inventaires indicatifs, non opposables).

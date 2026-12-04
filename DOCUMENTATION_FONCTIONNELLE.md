@@ -1,7 +1,7 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.55 (novembre 2026)  
-**Dernière mise à jour:** 30 novembre 2026  
+**Version:** 2.56 (décembre 2026)  
+**Dernière mise à jour:** 4 décembre 2026  
 **URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
 
 ---
@@ -140,7 +140,7 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 - Corps *(v2.9)* : « Vous êtes sur une ZMEL qui dépend de la commune ou du gestionnaire local. Les corps-morts y sont installés et entretenus, ce qui évite le labourage du fond par les ancres. C'est un très bon projet. S'y installer est **nettement moins dommageable** qu'un mouillage individuel. »
   - si une capacité est renseignée (`nb_postes_`, repli `nb_postes` pour l'ancien schéma fictif) : « Capacité d'accueil : {n} navires. » — affichée telle quelle, sans mise en forme du pluriel (la donnée source `nb_postes_` est un nombre total agrégé, en texte)
   - si `mailto` est renseigné : « Faites votre demande directement auprès de la ZMEL : {mailto} » (lien) ; sinon (cas de la quasi-totalité des vraies ZMEL, qui n'ont pas d'e-mail dans la donnée source) : « Renseignez-vous sur les places disponibles auprès de son gestionnaire ou de la DDTM de votre département. »
-- Note *(v2.10)* : « Zone officielle (Cerema/CACEM, données du 18/09/2026). Capacité d'accueil arrondie au total ; aucun contact e-mail direct n'est disponible dans cette source. »
+- Note *(v2.10, source mise à jour en v2.56)* : « Zone officielle (Cerema / Géolittoral, millésime 2026, licence CC-BY). Capacité d'accueil arrondie au total ; aucun contact e-mail direct n'est disponible dans cette source. »
 - Variables : `nom_zmel` (repli `nom`), `lieu_dit_s`, `commune` (repli `nom_commune`), `nb_postes_` (repli `nb_postes`), `mailto`.
 
 #### C3 — Clic à terre
@@ -905,7 +905,7 @@ Audit d'accessibilité demandé par Nicolas le 27/11/2026, confié à un agent i
 
 ### Usages de la mer
 - 🟢 **Informations portuaires** — couche SHOM (image de symboles : sans nom de port, gestionnaire ni limites)
-- 🟢 **ZMEL** — fichier local `data/zmel.geojson` *(v2.10)* : vraies données (647 ZMEL, Cerema/CACEM, France entière et Antilles, converties depuis un shapefile Lambert-93 fourni par Nicolas — copie de référence dans `data/zmel-reel.geojson`) ; capacité d'accueil réelle, contact (`mailto`) resté sans donnée (absent de la source)
+- 🟢 **ZMEL** — fichier local `data/zmel.geojson` *(v2.56)* : 701 contours (288 noms, 211 communes, 19 départements, métropole et Antilles), © Cerema / Géolittoral d'après CACEM et DGAMPA, millésime 2026, licence CC-BY, converti depuis les shapefiles téléchargés le 04/12/2026 (`data/ZMEL_2026_12/`) — copie de référence dans `data/zmel-reel.geojson` ; capacité d'accueil telle que dans la source, contact (`mailto`) absent de la source
 - 🟢 **Cultures marines** *(v2.18)* — cadastre conchylicole des DDTM, en WMS sur GéoIDE, quatre flux sous une seule case : Finistère (1 406 parcelles, juin 2026), Ille-et-Vilaine (2 194, mars 2024), Charente-Maritime surfacique (13 391) et linéaire (1 254, février 2023). Un clic sur une parcelle déclenche un popup d'interdiction, sur la donnée réelle de la DDTM (§4.3ter). Pas de flux ailleurs : Manche (WFS en panne côté serveur), Morbihan, Vendée, Loire-Atlantique, Gironde (fichier à télécharger seulement). Remplace le polygone fictif de `data/cultures-marines.geojson`, supprimé
 
 - 🟧 **Zones de mouillage autorisées (AOT)** *(v2.23, étendue en v2.33 et v2.38)* — fichier local `data/zones-aot.geojson`, cochée par défaut. Zones où une AOT de mouillage individuel reste délivrable. **Var — couverture quasi complète, à valider** : 57 zones sur 16 communes, de Bandol à Saint-Raphaël, relevées à la main sur les cartes PDF n°1 à 26 et 31 à 52 de la DDTM 83 (octobre 2022 – mai 2023) et à faire confirmer par elle ; cartes n°23 à 25 et 27 à 30 non transmises. **Morbihan (v2.38, réduite en v2.50) — couverture complète** : 8 zones sur 4 communes (Lorient, Lanester, Riantec, Hœdic), importées de la couche SIG de la DDTM 56 (10 zones à usage particulier écartées, 7 zones retirées le 20/11/2026 sur réponse de la DDTM, voir §4.4ter). Propriété `public` : les zones réservées uniquement aux professionnels sont dessinées en **gris** `#6a6a6a` (aucune à ce jour). Un clic dans une zone **ne court-circuite pas** le parcours, contrairement aux ports et aux ZMEL : être dans une zone est une bonne nouvelle, le choix d'emplacement se poursuit normalement. Orange `#b34000`, le même que la carte « Règles locales » du popup. Depuis la **v2.32**, 50 des AOT simulées sont posées dans les 5 zones tropéziennes d'alors (dont 13 dans la zone 5 des Canebiers, retirée du référentiel en v2.33 — elles y restent, sans nom de zone : des AOT existantes dans une zone que la DDTM ferme) : zoomé sur Saint-Tropez, l'usager voit donc une zone autorisée déjà occupée, ce qui est le cas de figure que le parcours doit savoir montrer
@@ -937,7 +937,7 @@ Ces sources n'apparaissent pas dans le panneau « Couches » : elles ne sont jam
 - **Parcs naturels marins, Aires marines protégées:** Aucune API d'identification de zone au clic identifiée à ce jour (contrairement à Natura 2000 et ZNIEFF, couverts par l'API Carto IGN — module *nature*, endpoints `natura-habitat`, `natura-oiseaux`, `znieff1`, `znieff2`) — restent affichées/masquables normalement, simplement absentes de la vérification automatique au clic
 - **APB:** couche WMTS `Patrinat_APB` ajoutée en v1.8, tuiles confirmées ; pas d'identification au clic
 - **Zones de baignade, zones réglementaires:** Aucune source publique interrogeable identifiée — regroupées dans l'entrée « À venir » du panneau (voir ci-dessus)
-- **ZMEL:** Couche nationale consolidée depuis v2.9/v2.10 (647 ZMEL, Cerema/CACEM, fournie par Nicolas le 18/09/2026) ; capacité d'accueil réelle, contact (e-mail) non disponible dans la source
+- **ZMEL:** couche nationale Cerema / Géolittoral, millésime 2026 (v2.56), en fichier local à remplacer à la main à chaque mise à jour (annuelle d'après Géolittoral). Le flux WMS existe mais le navigateur le bloque depuis la carte (pas d'en-tête CORS) ; pas de contact e-mail dans la source
 - **Cultures marines** *(v2.18)* : branchées sur les cadastres conchylicoles des DDTM publiés sur GéoIDE (Finistère, Ille-et-Vilaine, Charente-Maritime), affichées en WMS et interrogées au clic en WFS. Pas de flux exploitable ailleurs — Manche (WFS en panne côté serveur), Morbihan, Vendée, Loire-Atlantique, Gironde (téléchargement seulement). Voir §4.3ter
 - **Réserves naturelles nationales:** Couche retirée de la configuration (n'apparaît plus dans « Couches affichées »)
 
@@ -1557,6 +1557,14 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.56 — 4 décembre 2026
+**ZMEL : millésime 2026 de Géolittoral**
+- Demande de Nicolas (04/12/2026) : prendre les ZMEL à jour publiées par Géolittoral. Remplacement validé le 04/12/2026 après présentation de l'écart.
+- `data/zmel.geojson` : 647 → **701 contours** (686 en métropole, 15 aux Antilles), 256 → 288 noms, 187 → 211 communes, 18 → 19 départements (Loire-Atlantique). 640 contours retrouvés au même endroit, 60 nouveaux, 1 redessiné (Erquy, Ilot Saint-Michel).
+- **Île-de-Bréhat** : les 7 zones sont regroupées en une seule fiche de 19 secteurs ; au clic, le nom de chaque secteur n'apparaît plus.
+- La note de la légende et celle de la fenêtre au clic citent Cerema / Géolittoral, le millésime 2026 et la licence CC-BY. Affichage, hachures, clic et champs lus inchangés.
+- Flux WMS écarté : bloqué par le navigateur depuis la carte (CORS), et il ne livre qu'une image. Voir `data/SOURCES.md` §8.
 
 ### v2.55 — 30 novembre 2026
 **Point de vigilance Natura 2000 : étiquette « Zone sensible »**

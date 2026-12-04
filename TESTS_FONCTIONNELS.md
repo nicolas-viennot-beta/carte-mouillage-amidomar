@@ -1169,7 +1169,7 @@ la v2.17 (inversion de la charge de la preuve et garde-fou de couverture).*
       dans `COUCHES`), `data/zmel-reel.geojson` (copie de référence,
       identique depuis v2.10), `SECOURS['data/zmel.geojson']`, et le rendu
       dans `modaleZmel`.
-    - Attendu : `data/zmel.geojson` est un GeoJSON valide de 647 features en
+    - Attendu : `data/zmel.geojson` est un GeoJSON valide de 701 features (v2.56 ; 647 auparavant) en
       WGS84 (coordonnées en degrés, pas en mètres Lambert-93), champs
       `nom_zmel`, `lieu_dit_s`, `commune`, `nb_postes_` (capacité totale, en
       texte), identique à `data/zmel-reel.geojson`. `SECOURS` contient 3
@@ -1397,7 +1397,7 @@ la v2.17 (inversion de la charge de la preuve et garde-fou de couverture).*
       signaler). Charger la page, lire `fetch('data/zmel.geojson')`
       directement, `map.getSource('zmel')`, `map.getLayer('zmel-fill')`, puis
       appeler `modaleZmel()` avec la première feature réellement chargée.
-    - Attendu : 647 features dans le fichier chargé (pas 1, pas 3 — confirme
+    - Attendu : 701 features (v2.56) dans le fichier chargé (pas 1, pas 3 — confirme
       que ce n'est ni l'ancien fichier fictif ni le fallback `SECOURS` qui a
       été servi) ; source et layer MapLibre `zmel`/`zmel-fill` existent ;
       titre, texte et note de la modale conformes au §4.0 (C2), sans mention
@@ -3371,3 +3371,12 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 ### 26.3 Non couvert par le harnais
 - Le vrai verdict « à terre » (fond de carte et Shom réels) : vérifié en réel à Riantec — Stervins (voir « Dernière exécution »).
 - L'estran reconnu par le Shom comme domaine maritime : chemin inchangé, couvert par les tests réels du §10.
+
+## 27. ZMEL au millésime 2026 de Géolittoral *(v2.56)*
+
+1. `data/zmel.geojson` : 701 features, toutes dans l'emprise métropole + Antilles, en degrés ; mêmes champs que le jeu précédent ; identique à `data/zmel-reel.geojson` ; aucune adresse e-mail dans les attributs.
+2. Carte servie en HTTP : la couche `zmel` charge les 701 contours (pas le jeu `SECOURS`) ; hachures conservées ; une ZMEL de Loire-Atlantique et une des Antilles sont dessinées.
+3. Clic sur une ZMEL : fenêtre avec nom, commune, capacité ; note « Zone officielle (Cerema / Géolittoral, millésime 2026, licence CC-BY)… ».
+4. Aucune erreur de page.
+
+*Dernière exécution : 4 déc. 2026, en local servi en HTTP (Chromium) — points 1 à 4 OK (701 contours chargés, hachures, fenêtres vérifiées à La Bernerie-en-Retz, Séné, Saint-Pierre et Bréhat, 0 erreur de page). Harnais rejoués : tous au vert ; `test_interface_chromium.js` instable (§10.9bis) sur cette version comme sur la précédente, avec au moins un passage à 22/22 sur chacune. Version publiée : pas encore vérifiée.*

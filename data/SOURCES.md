@@ -8,7 +8,7 @@ campagnes de test ; en cas de divergence, **c'est ce fichier qui fait foi**.
 Chaque section porte sa date de vérification. Tous les chiffres ont été mesurés
 sur les services eux-mêmes, pas lus dans une fiche de métadonnées.
 
-*Dernière consolidation : 20 novembre 2026 — §9 bis : réponses de la DDTM 56, 7 zones du Morbihan retirées, 8 gardées (v2.50) ; §12 : trois questions closes. Consolidation précédente : 19 novembre 2026 — §3 : inventaire exploratoire des services OFB, croisement avec les zones autorisées, sites sensibles oiseaux et phoques branchés (v2.43). Consolidation précédente : 18 novembre 2026 — §4 : herbiers, maërl et coralligène de l'OFB branchés (v2.39), intégration ajournée le 15/10 close ; état du cache de tuiles, couleurs de style, champs nominatifs à ne pas lire. Consolidation précédente : 13 novembre 2026 — §9 bis : 15 zones de mouillage autorisées du Morbihan importées de la couche SIG de la DDTM 56 (v2.38) ; §2 piège 10 (encodage MapInfo) ; §12 questions à la DDTM 56. Consolidation précédente : 10 novembre 2026 — §9 : le champ `source` des zones porte désormais le rangement par secteur (v2.37). Consolidation précédente : 3 novembre 2026 — 29 zones de l'ouest du Var ajoutées (§9, cartes
+*Dernière consolidation : 4 décembre 2026 — §8 : ZMEL au millésime 2026 de Géolittoral (v2.56), flux WMS testé et non branché (CORS). Consolidation précédente : 20 novembre 2026 — §9 bis : réponses de la DDTM 56, 7 zones du Morbihan retirées, 8 gardées (v2.50) ; §12 : trois questions closes. Consolidation précédente : 19 novembre 2026 — §3 : inventaire exploratoire des services OFB, croisement avec les zones autorisées, sites sensibles oiseaux et phoques branchés (v2.43). Consolidation précédente : 18 novembre 2026 — §4 : herbiers, maërl et coralligène de l'OFB branchés (v2.39), intégration ajournée le 15/10 close ; état du cache de tuiles, couleurs de style, champs nominatifs à ne pas lire. Consolidation précédente : 13 novembre 2026 — §9 bis : 15 zones de mouillage autorisées du Morbihan importées de la couche SIG de la DDTM 56 (v2.38) ; §2 piège 10 (encodage MapInfo) ; §12 questions à la DDTM 56. Consolidation précédente : 10 novembre 2026 — §9 : le champ `source` des zones porte désormais le rangement par secteur (v2.37). Consolidation précédente : 3 novembre 2026 — 29 zones de l'ouest du Var ajoutées (§9, cartes
 n°1 à 26). Consolidation précédente : 2 novembre 2026 — 23 zones de mouillage autorisées du Var
 ajoutées (§9), nouveaux champs de `ddtm-messages.json` et propriété `public` des zones
 (§10), coordonnées retenues par une règle locale. Consolidations précédentes : 30 octobre
@@ -46,7 +46,7 @@ chargé, `pixel` pour la lecture du fond de carte rendu.
 | Marées par port — Shom (fichier local) | — | ✅ | en service |
 | Profondeur — EMODnet (levés Shom, EDMO 540) | — | ✅ | en service, **maille ~115 m** |
 | Cultures marines — cadastres DDTM | ✅ | ✅ WFS | en service, **bloquant** |
-| ZMEL — Cerema/CACEM (fichier local) | ✅ | ✅ local | en service |
+| ZMEL — Cerema / Géolittoral, millésime 2026 (fichier local) | ✅ | ✅ local | en service |
 | Zones de mouillage autorisées — DDTM 83 | ✅ | ✅ local | 57 zones sur 16 communes, cartes 23–25 et 27–30 manquantes |
 | Zones de mouillage autorisées — DDTM 56 | ✅ | ✅ local | 8 zones sur 4 communes, **liste complète confirmée par la DDTM 56 le 20/11/2026**, import SIG (§9 bis) |
 | AOT existantes | ✅ | ✅ local | **données simulées** — 248 positions, bande 100–200 m du trait terre-mer (§10) |
@@ -1209,19 +1209,46 @@ cartographique qui le porte (`Aqua_cadastre_202503`) est en retard d'environ
 
 ---
 
-## 8. ZMEL — Cerema / CACEM (fourni le 18 septembre 2026)
+## 8. ZMEL — Cerema / Géolittoral (millésime 2026, repris le 4 décembre 2026)
 
-**Aucune couche nationale n'est diffusée en flux.** Les ZMEL sont créées par
-arrêté préfectoral et publiées département par département, avec des formats et
-des dates hétérogènes. Une recherche « ZMEL » sur data.gouv.fr ne retourne que
-**5 jeux**, tous départementaux.
+**Jeu national téléchargeable**, publié par le Cerema sur Géolittoral à partir
+de sources CACEM et DGAMPA. Licence CC-BY (fiche
+[data.gouv](https://www.data.gouv.fr/datasets/zones-de-mouillage-et-dequipements-legers),
+modifiée le 03/12/2026). Mise à jour annoncée comme annuelle ; corrections à
+signaler à `geolittoral@cerema.fr`.
 
-Le jeu utilisé est un **fichier** fourni par le Cerema/CACEM : 647 ZMEL, France
-entière et Antilles, dans `data/zmel.geojson`. Source shapefile conservée dans
-`data/ZMEL_18_09_2026/`.
+| Fichier source (`geolittoral.din.developpement-durable.gouv.fr/telechargement/couches_sig/`) | Projection | Entités |
+|---|---|---|
+| `N_ZMEL_S_EPSG2154.zip` | Lambert-93 | 686 |
+| `N_ZMEL_S_EPSG5490.zip` | RGAF09 UTM 20N (Antilles) | 15 |
+
+Géométries et attributs conservés dans `data/ZMEL_2026_12/`. La carte lit
+`data/zmel.geojson` : les deux couches fusionnées en WGS84, mêmes champs et
+mêmes types qu'auparavant (les identifiants techniques `FID_*` sont écartés,
+les valeurs vides passent à `null`, coordonnées à 7 décimales). Conversion par
+un script Python ponctuel, sans dépendance ; contrôle : écart médian nul entre
+les contours communs à l'ancien et au nouveau jeu.
+
+**Écart avec le jeu du 18/09/2026** : 647 → 701 contours, 640 retrouvés au même
+endroit (20 décalés de plus de 10 m), 60 nouveaux, Erquy redessiné, 7 zones de
+Bréhat regroupées en une fiche de 19 secteurs. Sur les contours communs :
+nombre de postes changé 14 fois, période d'exploitation 9, date de fin 34.
+La page Géolittoral annonce 260 ZMEL, le fichier porte 288 noms distincts
+(écart non expliqué).
+
+**Flux WMS** (testé le 04/12/2026) :
+`https://geolittoral-data.cerema.fr/server/services/flux_ogc/Geolittoral_WMS/MapServer/WMSServer`,
+couches `173` (échelle départementale) et `174` (échelle locale). Il dessine les
+ZMEL hors navigateur, mais **aucun en-tête CORS** : depuis l'origine publiée,
+`fetch` et image en `crossOrigin` échouent. CRS annoncés : CRS:84, EPSG:4326,
+EPSG:54009 (une demande en EPSG:3857 a pourtant rendu une image).
+`GetFeatureInfo` sur Étel : réponse GeoJSON vide. **Non branché.**
 
 > Limite : capacité d'accueil et contact restent approximatifs — **il n'y a pas
 > de champ e-mail dans la source**.
+
+L'ancien jeu (647 contours, fourni le 18/09/2026) reste dans
+`data/ZMEL_18_09_2026/` à titre de trace.
 
 ### Les jeux départementaux, pour mémoire
 
@@ -1440,8 +1467,9 @@ zones réservées aux professionnels.
 
 | Fichier | Contenu | Origine |
 |---|---|---|
-| `data/zmel.geojson` | 647 ZMEL | Cerema/CACEM, 18/09/2026 |
-| `data/ZMEL_18_09_2026/` | shapefile source | idem |
+| `data/zmel.geojson` | 701 contours de ZMEL | Cerema / Géolittoral, millésime 2026, repris le 04/12/2026 (§8) |
+| `data/ZMEL_2026_12/` | shapefiles source | idem |
+| `data/ZMEL_18_09_2026/` | ancien shapefile (647), non utilisé | Cerema/CACEM, 18/09/2026 |
 | `data/zones-aot.geojson` | 65 zones : 57 du Var (16 communes), 8 du Morbihan (4 communes ; 15 zones jusqu'au 20/11/2026) | DDTM 83, relevé manuel sur les cartes n°1 à 26 et 31 à 52 ; DDTM 56, import de la couche SIG (§9 bis) |
 | `data/ram-ports.json` | marnage de 214 ports | Shom, voir §11 |
 | `data/ddtm-messages.json` | messages par DDTM (22, 56 et 83 renseignés) | saisie projet, **provisoire** |

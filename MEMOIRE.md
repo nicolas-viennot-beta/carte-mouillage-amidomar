@@ -254,3 +254,12 @@
   marché : maquette hors dépôt + captures avant / après sur fond aérien,
   avant toute modification. Piège : un onglet en arrière-plan du navigateur
   intégré ne charge pas la carte — mesurer et capturer au premier plan.
+
+- **04/12/2026** — ZMEL passées au millésime 2026 de Géolittoral (v2.56),
+  validé par Nicolas. Pièges : (1) le flux WMS Géolittoral répond hors
+  navigateur mais n'envoie pas d'en-tête CORS : le tester depuis l'origine
+  publiée avant de promettre un branchement ; (2) les pages Géolittoral
+  refusent la lecture automatisée (403), le navigateur intégré les ouvre ;
+  (3) `test_interface_chromium.js` §10.9bis est instable d'un passage à
+  l'autre : comparer avec la version précédente avant d'accuser une
+  modification.
