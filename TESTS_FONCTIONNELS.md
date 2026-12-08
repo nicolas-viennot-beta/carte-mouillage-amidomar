@@ -23,6 +23,8 @@ fonctionnalité correspondante a réellement disparu.
 dit ce qu'ils ne couvrent pas. **Les réécrire de zéro n'est plus nécessaire** :
 les compléter l'est.
 
+**Ajout du 8 déc. 2026 (sans changement du site)** : nouveau harnais `test_zmel_chromium.js` (§13 et §22, 701 contours chargés, fenêtre sur Étel, note Cerema / Géolittoral, aucune erreur) — **8/8** en local (HTTP réel, réseau externe coupé) ; `test_donnees_aot.py` OK.
+
 **Dernière exécution : 30 nov. 2026 (v2.55) — point de vigilance Natura 2000 : étiquette « Zone sensible ».**
 - §6 **OK**, §10 **59/59** Node ; Chromium **21/22** au premier passage (§10.7 « virgule ambiguë », l'aléa connu du géocodeur), puis **22/22**. §15 **13/13**, §16 **OK**, §17 + §19 + §21.1 **84/84**, §17.5 **17/17**, §18 **29/29**, §19.2 **9/9**, §20 **25/25**, §20 bis **19/19**, §21.4 **17/17**, §22 **24/24**, **§23 31/31** (2 contrôles ajoutés, §23.2 point 5), §24 **37/37**, §25 **17/17**, §26 **13/13**.
 - **Vérifié en réel en local** (navigateur intégré, réseau ouvert) : Riantec — Les Salles (47.70555, -3.31865) → bandeau vert, points de vigilance « Site Natura 2000 — Massif dunaire Gâvres-Quiberon et zones humides associées » [Zone sensible] et « ZNIEFF » [Zone sensible] ; le détail annonce toujours l'étude d'incidence. Aucune erreur JavaScript.

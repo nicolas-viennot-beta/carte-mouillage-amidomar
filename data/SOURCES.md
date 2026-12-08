@@ -1244,6 +1244,32 @@ ZMEL hors navigateur, mais **aucun en-tête CORS** : depuis l'origine publiée,
 EPSG:54009 (une demande en EPSG:3857 a pourtant rendu une image).
 `GetFeatureInfo` sur Étel : réponse GeoJSON vide. **Non branché.**
 
+**Réponse du Cerema (8 décembre 2026) et service REST**
+
+- **CORS : refusé** par le Cerema (politique de sécurité). Le flux ne sera donc
+  pas utilisable depuis la carte ; on garde le fichier local, à remplacer à la
+  main à chaque mise à jour. L'adresse du flux est stable, mais l'ordre des
+  couches peut changer : `173` et `174` sont des numéros de position, pas des
+  identifiants.
+- **Mise à jour du 1er décembre 2026** (en ligne le 4). **Pas encore à jour
+  faute de réponse de la DDTM** : 29, 56, 33, 64, 34, 13, 2A, 2B, 972. Ont
+  répondu : 62, 50, 35, 22, 44, 85, 17, 66, 83, 06, 971. Aucune ZMEL : 59, 80,
+  76, 14, 40, 11, 30, 973, 974, 975. Parmi les départements pilotes, 22 et 83
+  sont à jour, **29 et 56 ne le sont pas**.
+- **Service REST** (lecture seule, sans CORS lui non plus), vérifié le
+  08/12/2026 : `https://geolittoral-data.cerema.fr/server/rest/services/flux_ogc/Geolittoral_WMS/MapServer`,
+  couches ZMEL `106702722` (locale) et `106702721` (départementale),
+  684 objets ; `query` avec `f=geojson&outSR=4326` renvoie la géométrie.
+  Noms de champs complets (`lieu_dit_sect`, `nb_postes_zmel`) là où les
+  shapefiles les tronquent (`lieu_dit_s`, `nb_postes_`). `GetFeatureInfo`
+  répond bien (contrairement à la remarque ci-dessus, testée au mauvais
+  endroit) mais **sans géométrie**.
+- **Comparaison du 08/12/2026** entre ces 684 objets et les 701 contours du
+  fichier de la carte : les deux jeux couvrent les mêmes endroits (aucun objet
+  REST sans équivalent dans le fichier ; 2 contours de Séné, Morbihan, présents
+  seulement dans le fichier). Les 17 contours en plus viennent de zones
+  découpées en plusieurs polygones. **Pas de remplacement nécessaire.**
+
 > Limite : capacité d'accueil et contact restent approximatifs — **il n'y a pas
 > de champ e-mail dans la source**.
 
