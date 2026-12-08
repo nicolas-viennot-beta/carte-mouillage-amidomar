@@ -1,7 +1,7 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.57 (décembre 2026)  
-**Dernière mise à jour:** 4 décembre 2026  
+**Version:** 2.58 (décembre 2026)  
+**Dernière mise à jour:** 8 décembre 2026  
 **URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
 
 ---
@@ -88,7 +88,7 @@ Affichée **à la place** de la modale ci-dessus quand l'URL porte `?vue=existan
 ### Étape 1 — Cliquer sur la carte
 Un clic sur la carte déclenche désormais un **traitement unifié**, quel que soit l'endroit cliqué (voir §4.1 pour le détail de la cascade). **Depuis la v2.25**, saisir des coordonnées GPS dans le champ de recherche produit exactement le même traitement : la carte se centre sur le point, puis le clic est rejoué à cet endroit (voir §4.6). Tout ce qui suit vaut donc pour les deux gestes.
 
-1. **Clic sur un port ou une ZMEL** → la modale dédiée s'ouvre directement (comportement inchangé, voir §4.1.a). Pas de coordonnées, pas de popup d'environnement.
+1. **Clic dans une ZMEL ou une zone portuaire** → la modale dédiée s'ouvre directement, que la couche soit cochée ou non *(v2.58)*, voir §4.1.a. Pas de coordonnées, pas de popup d'environnement.
 2. **Clic à terre** → popup rouge « Vous êtes à terre », pas de coordonnées (inchangé, voir §4.4).
 3. **Clic sur une zone de cultures marines** → popup rouge d'interdiction, pas de marqueur ni de coordonnées : un mouillage individuel n'y est pas envisageable.
 4. **Clic ailleurs sur l'eau** → un bref message « Vérification de la zone… » s'affiche d'abord, le temps d'interroger le WFS de la Géoplateforme sur les **arrêtés de protection de biotope (APB)** (voir §4.3bis) :
@@ -121,19 +121,22 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 
 | Cas | Zone déclenchante | Affichage |
 |---|---|---|
-| C1 | Port de plaisance (point sur la carte ou pictogramme de la légende) | Modale centrale avec fond grisé |
-| C2 | ZMEL (surface sur la carte ou pictogramme de la légende) | Modale centrale avec fond grisé |
+| C1 | Zone portuaire du Shom *(v2.58 ; avant : point de port de plaisance fictif)* — couche cochée ou non | Modale centrale avec fond grisé |
+| C2 | ZMEL (surface sur la carte, couche cochée ou non depuis la v2.58, ou pictogramme de la légende) | Modale centrale avec fond grisé |
 | C3 | Terre | Popup rouge, sans coordonnées |
 | C4 | Parcelle de cultures marines (cadastre conchylicole d'une DDTM) | Popup rouge, sans marqueur ni coordonnées *(donnée réelle depuis v2.18)* |
 | C4 bis | Arrêté de protection de biotope (APB) | Popup rouge, sans marqueur ni coordonnées |
 | C5 | Tout autre point sur l'eau *(v2.19 : une information absente n'affiche plus rien — pas de carte « aucun zonage détecté », et pas de bloc du tout si aucune carte n'a lieu d'être)* | Marqueur, puis popup en deux parties *(v2.16)* : « Contexte environnemental » (une carte repliable par information) et « À reporter dans le formulaire de demande » (nom de la zone et coordonnées, chacun avec son bouton « Copier ») |
 | C6 | Point C5 situé à moins de 100 m d'une AOT existante | Même popup que C5, plus un bloc de proximité, qui se réduit au résultat une fois le calcul fait (v2.7), avec repli différé automatique après une pause de frappe (v2.8) |
 
-#### C1 — Port de plaisance
-- Titre : « Port de plaisance : {nom_port_de_plaisance} — Commune :{nom_commune} » (la partie « — Commune : » est omise si la commune est vide).
-- Corps : « Vous êtes dans un bassin portuaire qui dépend de la capitainerie du port concerné. Un mouillage en port est une excellente option pour préserver les écosystèmes marins : le navire est amarré à un équipement fixe, sans ancre qui laboure le fond. » puis « Il reste **{places_disponibles} place(s) disponible(s)** à {nom_port_de_plaisance}. » puis « Faites votre demande auprès de {contact}. »
-- Note : « Nombre de places et contact fictifs : aucune source publique ne diffuse la disponibilité des ports. À remplacer par une donnée obtenue auprès des gestionnaires. »
-- Variables (`data/ports-plaisance.geojson`) : `nom_port_de_plaisance` (repli `nom`), `nom_commune` (repli `commune`), `places_disponibles`, `contact`. Accord singulier/pluriel automatique.
+#### C1 — Zone portuaire *(v2.58, remplace « Port de plaisance »)*
+- Zone déclenchante : un polygone de la couche « Zones portuaires » (Shom, `hrbare_polygon`, §5), **que la couche soit cochée ou non** (décision de Nicolas, 08/12/2026). Le pictogramme de la légende n'ouvre rien.
+- Titre : « Zone portuaire : {nobjnm} » (nom français), repli sur `objnam` (souvent en anglais) ; « Zone portuaire » seul quand le Shom ne donne aucun nom (environ une zone sur deux).
+- Corps : « Vous êtes dans une zone portuaire qui dépend du gestionnaire du port (capitainerie). Un mouillage en port est une excellente option pour préserver les écosystèmes marins. » puis « Renseignez-vous sur les places disponibles auprès de la capitainerie du port ou de la DDTM de votre département. » (texte validé par Nicolas le 08/12/2026, sans la phrase « le navire est amarré à un équipement fixe, sans ancre qui laboure le fond »).
+  - si `ninfom` est renseigné (rare) : « Information du Shom : {ninfom} », texte échappé (pas de HTML).
+- Note : « Limites de port : Shom, 2021, Informations portuaires, Licence Ouverte. Le Shom ne diffuse ni capacité d'accueil ni contact. »
+- Variables : `nobjnm`, `objnam`, `ninfom`.
+- *Retiré en v2.58* : l'ancienne fenêtre « Port de plaisance : {nom} — Commune : {commune} », ouverte par 6 pastilles vertes (`data/ports-plaisance.geojson`, Port-Haliguen, Tréboul, Moulin Blanc, Port Saint-Pierre, Saint-Tropez, Cavalaire). Les ports sont réels, mais les places disponibles et les contacts étaient **inventés** : retirés à la demande de Nicolas (08/12/2026). **Conséquence** : Saint-Tropez, Hyères, Cavalaire et Port-Haliguen n'ont pas de zone chez le Shom (ni de ZMEL : un port n'est pas une ZMEL) ; un clic dans ces ports place donc un point comme en mer, avec le verdict habituel du département.
 
 #### C2 — ZMEL
 - Titre *(v2.9)* : « Zone de mouillages et d'équipements légers : {nom_zmel} - {lieu_dit_s} - {commune} », en ne gardant que les parties renseignées et différentes de `nom_zmel` (« cette zone » à la place de `nom_zmel` si le nom manque, par exemple au clic depuis la légende).
@@ -145,7 +148,7 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 
 #### C3 — Clic à terre
 - Popup rouge : « Attention, vous êtes à terre. Positionnez votre mouillage sur une étendue d'eau. » Pas de coordonnées, pas de marqueur. Détection : voir §4.4.
-- *(v2.54)* Le point **précédent** est effacé : repère, cercle d'évitage, phrase « Coordonnées GPS non proposées… » et coches du guide d'étapes disparaissent, comme avec « Effacer le point ». Seule l'alerte reste. Un clic sur un port ou une ZMEL, lui, ne touche pas au point choisi (sa fiche s'ouvre par-dessus).
+- *(v2.54)* Le point **précédent** est effacé : repère, cercle d'évitage, phrase « Coordonnées GPS non proposées… » et coches du guide d'étapes disparaissent, comme avec « Effacer le point ». Seule l'alerte reste. Un clic dans une ZMEL ou une zone portuaire, lui, ne touche pas au point choisi (sa fiche s'ouvre par-dessus).
 
 #### C4 — Parcelle de cultures marines *(réécrit en v2.18)*
 - *(v2.48)* Bandeau commun « **Nouvelle demande d'autorisation impossible dans cette zone** » (voir C5, tableau du bandeau), phrase « Vous êtes sur une parcelle de cultures marines. » sauf si la règle locale interdit aussi (elle prime), puis carte rouge « **Parcelle de cultures marines** » / « Mouillage interdit », bouton « Voir le détail ». Le texte ci-dessous est celui du détail (vue détail, §C5).
@@ -254,12 +257,15 @@ Détection silencieuse (indépendante de la case « AOT de mouillage existantes 
 
 Le clic sur la carte suit une cascade de priorité unique, implémentée dans le gestionnaire `map.on('click', ...)` :
 
-#### a. Ports et ZMEL (priorité la plus haute)
-Les **ports de plaisance** et les **ZMEL** (Zones de Mouillages et d'Équipements Légers) restent gérés par leurs propres écouteurs dédiés, avec leur **modale existante** (et non un popup) :
-- **Ports de plaisance** — Modale affichant nom du port, places disponibles (fictives), contact
+#### a. ZMEL et zones portuaires (priorité la plus haute)
+Les **ZMEL** (Zones de Mouillages et d'Équipements Légers) et les **zones portuaires** du Shom *(v2.58)* ouvrent leur **modale** (et non un popup) :
 - **ZMEL** — Modale affichant le nom de la zone (avec lieu-dit et commune, v2.9), la capacité d'accueil réelle (`nb_postes_`, v2.10) et un contact (`mailto`, resté placeholder : la donnée source n'a pas de champ e-mail et les fiches officielles Légicem ne sont pas accessibles publiquement, voir §11 v2.9)
+- **Zones portuaires** — Modale affichant le nom du port quand le Shom le donne, et un renvoi vers la capitainerie ou la DDTM (le Shom ne diffuse ni capacité ni contact)
 - Textes exacts des deux modales : §4.0 (C1, C2). La phrase « Pas d'AOT individuel sur cette zone » a été retirée en v1.5
+- **Ordre** : ZMEL d'abord, puis zone portuaire (une ZMEL située dans un port ouvre la fiche de la ZMEL)
+- **Couche cochée ou non** *(v2.58, décision de Nicolas du 08/12/2026)* : le test se fait au début de `traiterPointCarte`, sur les contours chargés (`zoneAuPoint`, test point dans polygone sur `zonesChargees`), et non plus sur les couches dessinées (`queryRenderedFeatures`, qui ignorait une couche décochée). Masquer la couche ne fait donc plus placer un point d'AOT dans une ZMEL ou un port. Le curseur « main » au survol reste réservé aux zones affichées
 - Ce cas court-circuite tout le reste de la cascade : pas de marqueur, pas de coordonnées, pas de popup d'environnement
+- Si le WFS du Shom ne répond pas (délai 8 s), la couche est marquée ✗ « Service injoignable depuis ce navigateur » et le clic dans un port se déroule comme ailleurs en mer
 
 #### b. Clic à terre
 Voir §4.4 — popup rouge, aucune coordonnée (depuis la v2.16, c'est tout le bloc « À reporter dans le formulaire de demande » qui est masqué). **Depuis la v2.14**, un verdict « à terre » de la détection locale n'est plus définitif : il est soumis au trait terre-mer du Shom (§4.4.2), qui place l'estran du côté mer. Un point confirmé sur le DPM lève l'avertissement et le clic se poursuit dans la cascade normale (cultures marines, APB, puis zones protégées). Un point confirmé à terre, ou un service Shom injoignable, conserve le comportement d'avant.
@@ -904,7 +910,8 @@ Audit d'accessibilité demandé par Nicolas le 27/11/2026, confié à un agent i
 - ⬜ **Arrêtés de protection de biotope (APB)** *(v1.8)* — couche WMTS `Patrinat_APB` (IGN / INPN), **cochée par défaut**, statut `verifie` : nom de couche et tuiles confirmés le 21 septembre 2026 (voir §11, v1.8). Affichage seul, non identifiable au clic. Le serveur dessine les APB en orange vif (rvb 255, 128, 0), en fins contours et petits aplats : peu visibles quand on est dézoomé, et couleur proche de celle des aires marines protégées (légende : `#ff8000`, relevée sur les tuiles le 21/09/2026)
 
 ### Usages de la mer
-- 🟢 **Informations portuaires** — couche SHOM (image de symboles : sans nom de port, gestionnaire ni limites)
+- 🟢 **Informations portuaires** — couche SHOM (image de symboles : sans nom de port, gestionnaire ni limites). Affichage seul : depuis la v2.58, son pictogramme n'ouvre plus de fenêtre, et les 6 pastilles de ports de plaisance (places fictives) qui l'accompagnaient sont retirées
+- 🟢 **Zones portuaires** *(v2.58)* — limites de port du Shom, WFS `INFORMATIONS_PORTUAIRES_BDD_WFS:hrbare_polygon`, lu en direct au chargement (CORS ouvert, ~1,3 Mo, 1 à 2 s, délai borné à 8 s ; champs limités à `objnam`, `nobjnm`, `ninfom`). Cochée par défaut, aplat vert `#006700` à 15 % et contour. « Shom, 2021. Informations portuaires », Licence Ouverte. **94 zones, couverture partielle** : surtout ports de commerce, de pêche et militaires ; la plupart des ports de plaisance n'y sont pas (Var : rade de Toulon seulement) ; les circonscriptions des grands ports maritimes couvrent des estuaires entiers (Bordeaux, Rouen, Nantes-Saint-Nazaire, Le Havre). Clic : §4.0 C1
 - 🟢 **ZMEL** — fichier local `data/zmel.geojson` *(v2.56)* : 701 contours (288 noms, 211 communes, 19 départements, métropole et Antilles), © Cerema / Géolittoral d'après CACEM et DGAMPA, millésime 2026, licence CC-BY, converti depuis les shapefiles téléchargés le 04/12/2026 (`data/ZMEL_2026_12/`) — copie de référence dans `data/zmel-reel.geojson` ; capacité d'accueil telle que dans la source, contact (`mailto`) absent de la source
 - 🟢 **Cultures marines** *(v2.18)* — cadastre conchylicole des DDTM, en WMS sur GéoIDE, quatre flux sous une seule case : Finistère (1 406 parcelles, juin 2026), Ille-et-Vilaine (2 194, mars 2024), Charente-Maritime surfacique (13 391) et linéaire (1 254, février 2023). Un clic sur une parcelle déclenche un popup d'interdiction, sur la donnée réelle de la DDTM (§4.3ter). Pas de flux ailleurs : Manche (WFS en panne côté serveur), Morbihan, Vendée, Loire-Atlantique, Gironde (fichier à télécharger seulement). Remplace le polygone fictif de `data/cultures-marines.geojson`, supprimé
 
@@ -937,6 +944,7 @@ Ces sources n'apparaissent pas dans le panneau « Couches » : elles ne sont jam
 - **Parcs naturels marins, Aires marines protégées:** Aucune API d'identification de zone au clic identifiée à ce jour (contrairement à Natura 2000 et ZNIEFF, couverts par l'API Carto IGN — module *nature*, endpoints `natura-habitat`, `natura-oiseaux`, `znieff1`, `znieff2`) — restent affichées/masquables normalement, simplement absentes de la vérification automatique au clic
 - **APB:** couche WMTS `Patrinat_APB` ajoutée en v1.8, tuiles confirmées ; pas d'identification au clic
 - **Zones de baignade, zones réglementaires:** Aucune source publique interrogeable identifiée — regroupées dans l'entrée « À venir » du panneau (voir ci-dessus)
+- **Zones portuaires** *(v2.58)* : Shom, millésime 07/2021, couverture partielle (voir « Usages de la mer ») ; absence de zone ≠ hors port. Pas de données de secours : en panne, pas de couche ni de fenêtre
 - **ZMEL:** couche nationale Cerema / Géolittoral, millésime 2026 (v2.56), en fichier local à remplacer à la main à chaque mise à jour (annuelle d'après Géolittoral). Le flux WMS existe mais le navigateur le bloque depuis la carte (pas d'en-tête CORS) ; pas de contact e-mail dans la source
 - **Cultures marines** *(v2.18)* : branchées sur les cadastres conchylicoles des DDTM publiés sur GéoIDE (Finistère, Ille-et-Vilaine, Charente-Maritime), affichées en WMS et interrogées au clic en WFS. Pas de flux exploitable ailleurs — Manche (WFS en panne côté serveur), Morbihan, Vendée, Loire-Atlantique, Gironde (téléchargement seulement). Voir §4.3ter
 - **Réserves naturelles nationales:** Couche retirée de la configuration (n'apparaît plus dans « Couches affichées »)
@@ -995,7 +1003,7 @@ const GRIST = {
 Tableau des sources cartographiques affichées — chaque entrée peut être:
 - **Couche WMTS/WMS:** `tiles: WMTS(couche, format)` — `tiles` accepte depuis la v2.18 une **liste** d'URL : une source et une couche sont créées par flux (`id`, `id-1`, `id-2`…), et la case de légende les bascule ensemble. Utilisé pour les quatre flux du cadastre conchylicole (§4.3ter)
 - **Tuiles du cache OFB** *(v2.39)* : `tiles: WMTS_OFB(couche)` (GeoWebCache de l'espace `habitat`, grille `EPSG:900913`). Champ optionnel `tuileTest: [z, x, y]` : tuile demandée par le test de joignabilité ✓/✗ quand la tuile par défaut (Méditerranée) est hors de la couverture de la couche (zostères)
-- **Fichier GeoJSON local:** `geojson: 'data/fichier.geojson'`
+- **Fichier GeoJSON local:** `geojson: 'data/fichier.geojson'` — *(v2.58)* l'adresse peut aussi être celle d'un flux distant qui renvoie du GeoJSON (zones portuaires du Shom) ; champs optionnels `delai` (ms, abandon de la requête au-delà) et `opacite` (opacité de l'aplat, 0,35 par défaut)
 - **Couche de mouillages:** `aot: true` + `geojson`
 - **Couche « à venir » (non chargée, case grisée):** `aVenir: true` — aucune source, aucun écouteur, aucune requête ; utilisé uniquement pour l'entrée combinée « Zone de baignade / zone réglementaire » (créée en v1.2 sous le nom « APB / zone de baignade / zone réglementaire », scindée en v1.8). Les couches Parcs naturels marins, Aires marines protégées et Herbiers de posidonie et de zostère, qui portaient temporairement ce marquage en cours d'itération, ont été **repassées en affichage normal** : seule leur absence de vérification automatique au clic est documentée (§4.1.d, §5), pas leur affichage.
 
@@ -1444,7 +1452,7 @@ Si à l'inverse une saisie à virgule dont la lecture est certaine (`43,267710 6
 3. Si « Erreur lors de l'attachement » → les couches n'existent pas
 
 **Solutions:**
-- Vérifier que les fichiers `data/ports-plaisance.geojson` et `data/zmel.geojson` existent et sont valides
+- Vérifier que le fichier `data/zmel.geojson` existe et est valide, et que le WFS du Shom (zones portuaires) répond
 - Vérifier que le serveur fonctionne (mode local) ou que GitHub Pages est accessible (en ligne)
 
 ### Curseur ne change pas au survol
@@ -1557,6 +1565,14 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.58 — 8 décembre 2026
+**Zones portuaires du Shom ; ZMEL et ports reconnus couche décochée ; ports fictifs retirés**
+- Demande de Nicolas (08/12/2026) : utiliser le flux WFS du Shom pour les zones portuaires (couche `INFORMATIONS_PORTUAIRES_BDD_WFS:hrbare_polygon`), avec le même fonctionnement que les ZMEL. Solution validée le 08/12/2026 après trois ajustements.
+- Nouvelle couche « Zones portuaires » (Usages de la mer), lue en direct sur le WFS ; un clic dans une zone ouvre la fenêtre C1 réécrite (§4.0). Texte : phrase sur l'équipement fixe et l'ancre retirée à la demande de Nicolas.
+- **Règle changée** : une ZMEL ou une zone portuaire est reconnue au clic même quand sa couche est décochée (§4.1.a). ZMEL prioritaire.
+- **Retrait des ports de plaisance fictifs** (demande de Nicolas, 08/12/2026) : 6 pastilles vertes, fenêtre « Port de plaisance », `data/ports-plaisance.geojson`, `SECOURS.ports`, clic du pictogramme « Informations portuaires ». Conséquence documentée en C1 : Saint-Tropez, Hyères, Cavalaire et Port-Haliguen n'ont pas de zone chez le Shom, un clic y place un point comme en mer.
+- Couverture et limites du flux : §5 et `data/SOURCES.md`. Tests : nouveau harnais `test_zones_portuaires_chromium.js` (TESTS_FONCTIONNELS.md §29) ; `test_accessibilite_couches_chromium.js` et `test_donnees_aot.py` mis à jour.
 
 ### v2.57 — 4 décembre 2026
 **Fenêtre ZMEL : plus de « Capacité d'accueil : Non renseigné navires »**

@@ -8,7 +8,7 @@ campagnes de test ; en cas de divergence, **c'est ce fichier qui fait foi**.
 Chaque section porte sa date de vérification. Tous les chiffres ont été mesurés
 sur les services eux-mêmes, pas lus dans une fiche de métadonnées.
 
-*Dernière consolidation : 4 décembre 2026 — §8 : ZMEL au millésime 2026 de Géolittoral (v2.56), flux WMS testé et non branché (CORS). Consolidation précédente : 20 novembre 2026 — §9 bis : réponses de la DDTM 56, 7 zones du Morbihan retirées, 8 gardées (v2.50) ; §12 : trois questions closes. Consolidation précédente : 19 novembre 2026 — §3 : inventaire exploratoire des services OFB, croisement avec les zones autorisées, sites sensibles oiseaux et phoques branchés (v2.43). Consolidation précédente : 18 novembre 2026 — §4 : herbiers, maërl et coralligène de l'OFB branchés (v2.39), intégration ajournée le 15/10 close ; état du cache de tuiles, couleurs de style, champs nominatifs à ne pas lire. Consolidation précédente : 13 novembre 2026 — §9 bis : 15 zones de mouillage autorisées du Morbihan importées de la couche SIG de la DDTM 56 (v2.38) ; §2 piège 10 (encodage MapInfo) ; §12 questions à la DDTM 56. Consolidation précédente : 10 novembre 2026 — §9 : le champ `source` des zones porte désormais le rangement par secteur (v2.37). Consolidation précédente : 3 novembre 2026 — 29 zones de l'ouest du Var ajoutées (§9, cartes
+*Dernière consolidation : 8 décembre 2026 — zones portuaires du Shom branchées en direct (WFS `hrbare_polygon`, v2.58), ports de plaisance fictifs retirés. Consolidation précédente : 4 décembre 2026 — §8 : ZMEL au millésime 2026 de Géolittoral (v2.56), flux WMS testé et non branché (CORS). Consolidation précédente : 20 novembre 2026 — §9 bis : réponses de la DDTM 56, 7 zones du Morbihan retirées, 8 gardées (v2.50) ; §12 : trois questions closes. Consolidation précédente : 19 novembre 2026 — §3 : inventaire exploratoire des services OFB, croisement avec les zones autorisées, sites sensibles oiseaux et phoques branchés (v2.43). Consolidation précédente : 18 novembre 2026 — §4 : herbiers, maërl et coralligène de l'OFB branchés (v2.39), intégration ajournée le 15/10 close ; état du cache de tuiles, couleurs de style, champs nominatifs à ne pas lire. Consolidation précédente : 13 novembre 2026 — §9 bis : 15 zones de mouillage autorisées du Morbihan importées de la couche SIG de la DDTM 56 (v2.38) ; §2 piège 10 (encodage MapInfo) ; §12 questions à la DDTM 56. Consolidation précédente : 10 novembre 2026 — §9 : le champ `source` des zones porte désormais le rangement par secteur (v2.37). Consolidation précédente : 3 novembre 2026 — 29 zones de l'ouest du Var ajoutées (§9, cartes
 n°1 à 26). Consolidation précédente : 2 novembre 2026 — 23 zones de mouillage autorisées du Var
 ajoutées (§9), nouveaux champs de `ddtm-messages.json` et propriété `public` des zones
 (§10), coordonnées retenues par une règle locale. Consolidations précédentes : 30 octobre
@@ -43,6 +43,7 @@ chargé, `pixel` pour la lecture du fond de carte rendu.
 | Trait terre-mer (DPM) — Shom | — | ✅ WFS | en service |
 | Natures de fond — Shom | — | ✅ WFS | en service, **couverture très inégale** |
 | Informations portuaires — Shom | ✅ | — | en service |
+| Zones portuaires — Shom (`hrbare_polygon`) | ✅ WFS (GeoJSON) | ✅ local au clic | en service (v2.58), **couverture partielle** (94 ports, plaisance rare) |
 | Marées par port — Shom (fichier local) | — | ✅ | en service |
 | Profondeur — EMODnet (levés Shom, EDMO 540) | — | ✅ | en service, **maille ~115 m** |
 | Cultures marines — cadastres DDTM | ✅ | ✅ WFS | en service, **bloquant** |
@@ -704,6 +705,39 @@ n'indique ni le nom du port, ni son gestionnaire, ni ses limites. Le type
 d'objet WFS `INFORMATIONS_PORTUAIRES_BDD_WFS:hrbare_polygon` porte les limites
 de port, mais les trois points testés étaient hors zone portuaire — à
 revérifier dans un port.
+
+> **Zones portuaires — WFS testé le 08/12/2026, branché le même jour (v2.58)**
+> (couche recommandée à Nicolas pour les zones portuaires). La carte lit
+> toute la couche au chargement (`propertyName=objnam,nobjnm,ninfom,geometry`,
+> ~1,3 Mo, 1 à 2 s, délai borné à 8 s) et teste le clic sur ces contours.
+> `nobjnm` est le nom français (souvent vide), `objnam` souvent en anglais
+> (« Le Guilvinec harbour »).
+> `hrbare_polygon`, millésime **07/2021**, Licence Ouverte v2.0, citation
+> « Shom, 2021. Informations portuaires ». **CORS ouvert**
+> (`Access-Control-Allow-Origin: *`), GeoJSON en EPSG:4326 accepté.
+> **94 zones** en tout, dont 87 en métropole ; toute la couche pèse 1 Mo
+> (323 ko compressés), 0,7 s. Champs : `objnam` / `nobjnm` (nom, **vide pour
+> environ la moitié**), `inform` / `ninfom` (rare), `status`.
+> **Couverture partielle** : surtout ports de commerce, de pêche et
+> militaires. 29 : une trentaine de zones (Brest, Douarnenez, Concarneau,
+> Guilvinec, Roscoff, Sein…) ; 22 : 5 ; 56 : une quinzaine (bases de
+> Lorient, Quiberon, golfe) ; **83 : seulement la rade de Toulon** (4 zones).
+> Les ports de plaisance ont rarement une limite cartographiée : des 6 ports
+> réels qui portaient les pastilles de places fictives (retirées à la
+> demande de Nicolas, 08/12/2026), aucun n'est dans une zone (Port-Haliguen à
+> 15 km de la plus proche, Saint-Tropez à 60 km ; Tréboul à 60 m de la zone
+> de Douarnenez). Saint-Tropez, Hyères, Cavalaire et Port-Haliguen ne sont
+> pas non plus des ZMEL (un port n'est pas une ZMEL). Ils existent chez le
+> Shom en **points** seulement, `INFORMATIONS_PORTUAIRES_BDD_WFS:hrbfac_point`
+> (sans nom ni contour) — vérifié le 08/12/2026 dans un carré d'environ 1 km :
+> Saint-Tropez 2 points (`cathaf` 5 et 4), Cavalaire 2 (5), Port-Haliguen 4
+> (4 et 5), Hyères 0 (position de la pastille probablement décalée). Lecture
+> S-57 des codes, non vérifiée : 5 = port de plaisance, 4 = port de pêche.
+> Piste non validée : une alerte « port de plaisance à moins de X m » à
+> partir de ces points. Piège : les circonscriptions des grands
+> ports maritimes sont immenses (Bordeaux ≈ 100 × 97 km, Rouen ≈ 106 × 22 km,
+> Nantes-Saint-Nazaire) et couvrent des estuaires entiers. **Absence de zone
+> ≠ hors port.**
 
 ### Testé, utilisable, pas encore branché
 
@@ -1499,7 +1533,7 @@ zones réservées aux professionnels.
 | `data/zones-aot.geojson` | 65 zones : 57 du Var (16 communes), 8 du Morbihan (4 communes ; 15 zones jusqu'au 20/11/2026) | DDTM 83, relevé manuel sur les cartes n°1 à 26 et 31 à 52 ; DDTM 56, import de la couche SIG (§9 bis) |
 | `data/ram-ports.json` | marnage de 214 ports | Shom, voir §11 |
 | `data/ddtm-messages.json` | messages par DDTM (22, 56 et 83 renseignés) | saisie projet, **provisoire** |
-| `data/ports-plaisance.geojson` | ports de plaisance | **places et contacts fictifs** |
+| ~~`data/ports-plaisance.geojson`~~ | ports de plaisance | **retiré en v2.58** (places et contacts fictifs) |
 | `data/aot-existantes.geojson` | **248 positions fictives** sur 8 sites, DDTM 22/29/56/83 | simulation, tirage du 29/10/2026 sur le trait terre-mer |
 | `data/bateaux-exemple.json` | positions de navires (`GRIST.url`) | exemple — **ne jamais mettre de clé d'accès dans `GRIST.url`** |
 | `data/zmel-reel.geojson` | copie de référence de la conversion ZMEL | traçabilité, **non utilisée par la carte** |
@@ -1510,7 +1544,7 @@ zones réservées aux professionnels.
 | Fichier | Champs lus (replis entre parenthèses) |
 |---|---|
 | `zmel.geojson` | `nom_zmel` (`nom`), `lieu_dit_s`, `commune` (`nom_commune`), `nb_postes_` (`nb_postes`) — **nombre total agrégé, en texte** |
-| `ports-plaisance.geojson` | `nom_port_de_plaisance` (`nom`), `nom_commune` (`commune`), `places_disponibles`, `contact` |
+| zones portuaires (WFS Shom, v2.58) | `nobjnm` (`objnam`), `ninfom` |
 | `ddtm-messages.json` | `ddtm`, `nom_departement`, `message_titre`, `message_consequence`, `message_detail`, `liste`, `lien`, `libelle_lien`, `brouillon`, + les quatre variantes `*_zone` ; depuis v2.33 : `coordonnees_hors_zone` (booléen, `false` = coordonnées seulement dans une zone `tous` de la DDTM, inactif tant que `brouillon` est `true`), `message_hors_zone`, et les variantes `*_zone_pro` (zone réservée aux professionnels) |
 | `aot-existantes.geojson` | `longueur_navire` — **seul champ lu par la carte** ; `ref`, `site`, `departement`, `distance_cote_m` et `zone_autorisee` sont de la traçabilité de tirage, pas des données de service |
 

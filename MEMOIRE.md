@@ -263,3 +263,16 @@
   (3) `test_interface_chromium.js` §10.9bis est instable d'un passage à
   l'autre : comparer avec la version précédente avant d'accuser une
   modification.
+
+- **08/12/2026** — Zones portuaires du Shom branchées (v2.58), validé par
+  Nicolas. Arbitrages : (1) une zone portuaire fonctionne **comme une ZMEL**
+  (fenêtre au clic, pas de point) ; (2) **ZMEL et zones portuaires restent
+  reconnues au clic même couche décochée** — masquer une couche ne doit pas
+  faire placer un point d'AOT dans un port ; (3) **retirer les données
+  fictives** plutôt que les garder « en attendant » : les 6 ports de
+  plaisance (réels, mais places et contacts inventés) sont partis, même si
+  Saint-Tropez, Hyères, Cavalaire et Port-Haliguen n'ont plus de fenêtre.
+  Pièges : un flux officiel n'est pas exhaustif (94 ports, surtout commerce
+  et pêche) — mesurer sa couverture sur nos départements avant de promettre ;
+  les décisions transmises par une autre session (« Oui, transmets ») ne
+  valent pas feu vert de réalisation, le redemander à Nicolas.

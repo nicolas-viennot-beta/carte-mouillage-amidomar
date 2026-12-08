@@ -18,7 +18,8 @@ const srv = http.createServer((q, r) => {
 let ok = 0, ko = 0;
 const chk = (l, c, d) => { c ? ok++ : ko++; console.log((c ? 'OK   ' : 'ECHEC') + ' | ' + l + (d !== undefined ? ' — ' + d : '')); };
 const LAUNCH = process.env.CHROME ? { executablePath: process.env.CHROME } : {};
-const DESSUS = ['aot-cercles-fill','aot-cercles-line','aot-points-c','ports-pts-halo','ports-pts-c',
+// v2.58 : les pastilles de ports fictifs (ports-pts-halo, ports-pts-c) sont retirées.
+const DESSUS = ['aot-cercles-fill','aot-cercles-line','aot-points-c',
                 'mon-cercle-fill','mon-cercle-halo','mon-cercle-line'];
 
 (async () => {
@@ -34,7 +35,7 @@ const DESSUS = ['aot-cercles-fill','aot-cercles-line','aot-points-c','ports-pts-
   console.log('--- §25.1  Ordre de dessin ---');
   const ordre = await page.evaluate(() => map.getStyle().layers.map(l => l.id));
   const fin = ordre.slice(-DESSUS.length);
-  chk('les 8 couches de travail sont les dernières dessinées, dans l\'ordre', JSON.stringify(fin) === JSON.stringify(DESSUS), fin.join(','));
+  chk('les 6 couches de travail sont les dernières dessinées, dans l\'ordre', JSON.stringify(fin) === JSON.stringify(DESSUS), fin.join(','));
   const iTuile = Math.max(...ordre.map((id, i) => /-layer$/.test(id) ? i : -1));
   chk('aot-points-c au-dessus de toutes les couches en tuiles', ordre.indexOf('aot-points-c') > iTuile);
 
@@ -87,7 +88,7 @@ const DESSUS = ['aot-cercles-fill','aot-cercles-line','aot-points-c','ports-pts-
   await page.evaluate(() => changerFond('simple'));
   await page.waitForTimeout(2500);
   const apres = await page.evaluate(() => { const ids = map.getStyle().layers.map(l => l.id);
-    return { fin: ids.slice(-8), halo: ids.includes('zones_aot-halo'), pat: map.getPaintProperty('zmel-fill', 'fill-pattern'),
+    return { fin: ids.slice(-6), halo: ids.includes('zones_aot-halo'), pat: map.getPaintProperty('zmel-fill', 'fill-pattern'),
              img: map.hasImage('hachure-zmel') }; });
   chk('Simple : couches de travail toujours dessus', JSON.stringify(apres.fin) === JSON.stringify(DESSUS), apres.fin.join(','));
   chk('Simple : liseré des zones AOT présent', apres.halo);

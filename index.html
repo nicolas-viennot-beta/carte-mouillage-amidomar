@@ -1066,15 +1066,6 @@
        même. Une fois le site en ligne, les vrais fichiers reprennent la main.
        ------------------------------------------------------------------------ */
     const SECOURS = {
-      // Ports : jeu reduit pour le mode hors-ligne.
-      ports: { type:'FeatureCollection', features:[
-        {type:'Feature',properties:{nom_port_de_plaisance:'Port-Haliguen',nom_commune:'Quiberon',places_disponibles:12,contact:'la capitainerie de Port-Haliguen'},geometry:{type:'Point',coordinates:[-3.0997,47.4869]}},
-        {type:'Feature',properties:{nom_port_de_plaisance:'Tréboul',nom_commune:'Douarnenez',places_disponibles:27,contact:'la capitainerie de Douarnenez'},geometry:{type:'Point',coordinates:[-4.3389,48.0958]}},
-        {type:'Feature',properties:{nom_port_de_plaisance:'Moulin Blanc',nom_commune:'Brest',places_disponibles:43,contact:'la capitainerie du Moulin Blanc'},geometry:{type:'Point',coordinates:[-4.4297,48.3897]}},
-        {type:'Feature',properties:{nom_port_de_plaisance:'Port Saint-Pierre',nom_commune:'Hyères',places_disponibles:8,contact:'la capitainerie de Port Saint-Pierre'},geometry:{type:'Point',coordinates:[6.1522,43.1108]}},
-        {type:'Feature',properties:{nom_port_de_plaisance:'Port de Saint-Tropez',nom_commune:'Saint-Tropez',places_disponibles:3,contact:'la capitainerie de Saint-Tropez'},geometry:{type:'Point',coordinates:[6.6389,43.2725]}},
-        {type:'Feature',properties:{nom_port_de_plaisance:'Port de Cavalaire',nom_commune:'Cavalaire-sur-Mer',places_disponibles:19,contact:'la capitainerie de Cavalaire'},geometry:{type:'Point',coordinates:[6.5333,43.1725]}}
-      ]},
       // v2.22 : messages DDTM en mode hors-ligne. Volontairement VIDE plutôt
       // qu'une copie des vrais messages : un message d'orientation périmé est
       // pire que pas de message, et ce secours ne sert qu'au double-clic local.
@@ -1303,6 +1294,23 @@
         visible:true, attribution:'© SHOM',
         note:"Couche de symboles et d'annotations, sans aplat de couleur. Elle n'indique ni le nom du port, ni son gestionnaire, ni ses limites." },
 
+      /* v2.58 : limites de port du Shom, lues en direct sur son WFS (CORS
+         ouvert, 94 zones, ~1,3 Mo, 1 à 2 s). Comme les ZMEL, un clic dans une
+         zone ouvre une fenêtre au lieu de poser un point, couche cochée ou non
+         (voir zoneAuPoint). Couverture partielle : surtout ports de commerce,
+         de pêche et militaires — l'absence de zone ne veut pas dire « hors
+         port ». Citation imposée : « Shom, 2021. Informations portuaires »,
+         Licence Ouverte v2.0. */
+      { groupe:'Usages de la mer',
+        id:'zonesport', label:'Zones portuaires', couleur:'#006700',
+        picto:'polygone', statut:'verifie', opacite:0.15, delai:8000,
+        geojson:'https://services.data.shom.fr/INSPIRE/wfs?service=WFS&version=2.0.0' +
+          '&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326' +
+          '&propertyName=objnam,nobjnm,ninfom,geometry' +
+          '&typeNames=' + encodeURIComponent('INFORMATIONS_PORTUAIRES_BDD_WFS:hrbare_polygon'),
+        visible:true, attribution:'© Shom',
+        note:"Shom, 2021. Informations portuaires, Licence Ouverte — limites de 94 ports, surtout de commerce, de pêche et militaires. La plupart des ports de plaisance n'y figurent pas." },
+
       { groupe:'Usages de la mer',
         id:'zmel', label:'ZMEL', couleur:'#f9a825',
         picto:'polygone', hachure:true, statut:'verifie',
@@ -1339,6 +1347,17 @@
         geojson:'data/aot-existantes.geojson', visible:true,
         note:"Données simulées : 248 positions fictives sur 8 sites des DDTM 22, 29, 56 et 83, posées entre 100 et 200 m du trait terre-mer du Shom, pour figurer la pression sur le plan d'eau près du rivage. Dans le Var, 50 des 62 positions sont dans les 5 zones de mouillage autorisées de Saint-Tropez. Natura 2000 n'est pas exclu : une AOT peut y être autorisée." }
     ];
+
+    /* v2.58 : les flux distants (champ `delai`) sont demandés dès l'ouverture
+       de la page, en parallèle du fond de carte, pour que leur attente ne
+       retarde pas le chargement des couches suivantes dans initialiser().
+       Une erreur est rendue comme une réponse en échec (pas de promesse
+       rejetée non interceptée). */
+    const PRECHARGES = {};
+    COUCHES.forEach(c => {
+      if (c.delai && c.geojson) PRECHARGES[c.id] =
+        fetch(c.geojson, { signal: AbortSignal.timeout(c.delai) }).catch(() => ({ ok:false }));
+    });
 
     /* ========================================================================
        À partir d'ici, il n'est normalement pas nécessaire de modifier le code.
@@ -2638,7 +2657,7 @@
 
     // v2.53 : couches dessinées au-dessus de tout le reste, dans cet ordre.
     const COUCHES_DESSUS = ['aot-cercles-fill','aot-cercles-line','aot-points-c',
-      'ports-pts-halo','ports-pts-c','mon-cercle-fill','mon-cercle-halo','mon-cercle-line'];
+      'mon-cercle-fill','mon-cercle-halo','mon-cercle-line'];
     async function initialiser() {
       /* Les couches de travail sont créées AVANT la boucle, afin que la case
          à cocher « autres mouillages » puisse être câblée comme les autres. */
@@ -2654,26 +2673,6 @@
       map.addLayer({ id:'aot-points-c', type:'circle', source:'aot-points',
         paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],6,2,12,3.5,16,5],
                 'circle-color':'#c2185b', 'circle-stroke-width':1, 'circle-stroke-color':'#fff' } });
-
-      /* Ports de plaisance cliquables.
-         La couche SHOM est une image : elle n'expose aucun objet interrogeable.
-         Ces points locaux servent donc de cibles cliquables et portent les
-         informations de places, que le SHOM ne diffuse pas. */
-      map.addSource('ports-pts', { type:'geojson', data:vide });
-      map.addLayer({ id:'ports-pts-halo', type:'circle', source:'ports-pts',
-        paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],6,6,12,13,16,18],
-                'circle-color':'#006700', 'circle-opacity':0.18 } });
-      map.addLayer({ id:'ports-pts-c', type:'circle', source:'ports-pts',
-        paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],6,3.5,12,6,16,8],
-                'circle-color':'#006700', 'circle-stroke-width':2, 'circle-stroke-color':'#fff' } });
-      let gjPorts;
-      try {
-        const rp = await fetch('data/ports-plaisance.geojson');
-        if (!rp.ok) throw new Error('absent');
-        gjPorts = await rp.json();
-      } catch (e) { gjPorts = SECOURS.ports; }
-      portsData = gjPorts.features || [];
-      map.getSource('ports-pts').setData(gjPorts);
 
       map.addSource('mon-cercle', { type:'geojson', data:vide });
       map.addLayer({ id:'mon-cercle-fill', type:'fill', source:'mon-cercle',
@@ -2720,7 +2719,8 @@
           try {
             let gj, secours = false;
             try {
-              const r = await fetch(c.geojson);
+              // v2.58 : flux distant déjà demandé au démarrage (PRECHARGES).
+              const r = await (PRECHARGES[c.id] || fetch(c.geojson));
               if (!r.ok) throw new Error('introuvable');
               gj = await r.json();
             } catch (err) {
@@ -2729,6 +2729,7 @@
             }
             const vide = !gj.features || gj.features.length === 0;
             map.addSource(c.id, { type:'geojson', data:gj });
+            zonesChargees[c.id] = gj.features || [];   // v2.58 : pour zoneAuPoint
             /* v2.53 : les ZMEL sont hachurées (motif dessiné ici, sans fichier
                image) : en aplat orange, elles se confondaient avec les aires
                marines protégées et Natura 2000. Contour plein inchangé. */
@@ -2742,7 +2743,7 @@
             map.addLayer({ id:c.id+'-fill', type:'fill', source:c.id,
               layout:{ visibility: c.visible ? 'visible':'none' },
               paint: c.hachure ? { 'fill-pattern':'hachure-' + c.id }
-                               : { 'fill-color':c.couleurExpr || c.couleur, 'fill-opacity':0.35 } });
+                               : { 'fill-color':c.couleurExpr || c.couleur, 'fill-opacity':c.opacite || 0.35 } });
             /* v2.53 : liseré blanc sous le contour (zones AOT) — l'orange seul
                n'atteignait pas le contraste de 3:1 sur la mer sombre (WCAG 1.4.11). */
             if (c.lisere)
@@ -2758,7 +2759,7 @@
                      : (secours ? 'Données de secours (page ouverte en local)' : 'Fichier chargé');
           } catch (e) {
             st.textContent = '✗'; st.className = 'layer-status st-ko';
-            st.title = 'Fichier absent : ' + c.geojson;
+            st.title = c.delai ? 'Service injoignable depuis ce navigateur' : 'Fichier absent : ' + c.geojson;
             continue;
           }
         } else {
@@ -2784,7 +2785,6 @@
         cb.addEventListener('change', e => {
           const v = e.target.checked ? 'visible' : 'none';
           const ids = c.aot        ? ['aot-cercles-fill','aot-cercles-line','aot-points-c']
-                    : c.id==='ports' ? ['ports-layer','ports-pts-halo','ports-pts-c']
                     : c.geojson    ? [c.id+'-fill', c.id+'-halo', c.id+'-line']
                     : (Array.isArray(c.tiles) ? c.tiles : [c.tiles])
                         .map((u,i) => (i ? c.id+'-'+i : c.id) + '-layer');
@@ -2794,8 +2794,9 @@
           if (c.aot) { aotVisibles = e.target.checked; recalculer(); }
         });
 
-        // Pictos de légende cliquables pour les ports et les ZMEL.
-        if (c.id === 'ports' || c.id === 'zmel') {
+        // Picto de légende cliquable pour les ZMEL (v2.58 : plus pour les ports,
+        // dont les places étaient fictives ; celui des zones portuaires n'ouvre rien).
+        if (c.id === 'zmel') {
           const p = cb.parentElement.querySelector('svg.layer-dot');
           if (p) {
             p.classList.add('cliquable');
@@ -2806,8 +2807,7 @@
             p.appendChild(bulle);
             const ouvrir = ev => {
               ev.preventDefault(); ev.stopPropagation();
-              if (c.id === 'ports') modalePort(portPrincipal());
-              else modaleZmel(null);
+              modaleZmel(null);
             };
             p.addEventListener('click', ouvrir);
             p.addEventListener('keydown', ev => { if (ev.key==='Enter'||ev.key===' ') ouvrir(ev); });
@@ -2821,76 +2821,43 @@
       COUCHES_DESSUS.forEach(id => { if (map.getLayer(id)) map.moveLayer(id); });
 
 
-      /* Clics sur les ports et les ZMEL : ils ouvrent la modale d'orientation
-         au lieu de poser un mouillage. */
-      // Le clic général est déjà neutralisé sur ces couches par queryRenderedFeatures :
-      // inutile d'appeler preventDefault, qui n'existe pas sur tous les évènements.
-
-      // Attacher les gestionnaires d'événements pour les ports
-      try {
-        if (map.getLayer('ports-pts-c')) {
-          map.on('click', 'ports-pts-c', e => {
-            try {
-              if (e.features && e.features.length > 0) {
-                modalePort(e.features[0].properties);
-              }
-            } catch (err) {
-              console.error('Erreur lors de l\'ouverture de la modale port:', err);
-            }
-          });
-          map.on('mouseenter', 'ports-pts-c', () => { map.getCanvas().style.cursor = 'pointer'; });
-          map.on('mouseleave', 'ports-pts-c', () => { map.getCanvas().style.cursor = ''; });
-        }
-      } catch (err) {
-        console.error('Erreur lors de l\'attachement des gestionnaires ports:', err);
-      }
-
-      // Attacher les gestionnaires d'événements pour les ZMEL
-      try {
-        ['zmel-fill','zmel-line'].forEach(l => {
-          if (map.getLayer(l)) {
-            map.on('click', l, e => {
-              try {
-                if (e.features && e.features.length > 0) {
-                  modaleZmel(e.features[0].properties);
-                }
-              } catch (err) {
-                console.error('Erreur lors de l\'ouverture de la modale ZMEL:', err);
-              }
-            });
-            // Uniquement sur zmel-fill pour éviter les doublons
-            if (l === 'zmel-fill') {
-              map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; });
-              map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; });
-            }
-          }
-        });
-      } catch (err) {
-        console.error('Erreur lors de l\'attachement des gestionnaires ZMEL:', err);
-      }
+      /* Clics sur les ZMEL et les zones portuaires : ils ouvrent la fenêtre
+         d'orientation au lieu de poser un mouillage. v2.58 : le test se fait
+         dans traiterPointCarte, sur les contours chargés (zoneAuPoint), pour
+         que la zone soit reconnue même couche décochée. Ici, seulement le
+         curseur « main » au survol des zones affichées. */
+      ['zmel-fill','zonesport-fill'].forEach(l => {
+        if (!map.getLayer(l)) return;
+        map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; });
+        map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; });
+      });
 
       recalculer();
     }
-
-    /* Depuis la légende, on ne vise aucun port en particulier : on présente le
-       plus proche du centre de la carte. */
-    function portPrincipal() {
-      const d = portsData;
-      if (!d.length) return { nom_port_de_plaisance:'—', nom_commune:'', places_disponibles:0, contact:'la capitainerie' };
-      const c = map.getCenter();
-      let best = d[0], bd = Infinity;
-      d.forEach(f => { const p = f.geometry.coordinates;
-        const dd = (p[0]-c.lng)**2 + (p[1]-c.lat)**2;
-        if (dd < bd) { bd = dd; best = f; } });
-      return best.properties;
-    }
-
 
     /* ---------- Modale d'orientation vers les ports et les ZMEL ----------
        Le mouillage sur corps-mort en port ou en ZMEL ne laboure pas le fond :
        c'est l'option la moins dommageable, et le produit doit la proposer avant
        que l'usager ne se décide pour un mouillage individuel. */
-    let portsData = [];
+    /* v2.58 : contours chargés des couches à fenêtre (ZMEL, zones portuaires),
+       par identifiant de couche, pour les reconnaître au clic même masquées. */
+    const zonesChargees = {};
+    function dansAnneau(x, y, r) {
+      let dedans = false;
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const [xi, yi] = r[i], [xj, yj] = r[j];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) dedans = !dedans;
+      }
+      return dedans;
+    }
+    function zoneAuPoint(lngLat, id) {
+      const x = lngLat.lng, y = lngLat.lat;
+      return (zonesChargees[id] || []).find(f => {
+        const g = f.geometry; if (!g) return false;
+        const polys = g.type === 'MultiPolygon' ? g.coordinates : g.type === 'Polygon' ? [g.coordinates] : [];
+        return polys.some(p => dansAnneau(x, y, p[0]) && !p.slice(1).some(t => dansAnneau(x, y, t)));
+      }) || null;
+    }
     const modale = document.getElementById('modale');
     function ouvrirModale(titre, texte, note) {
       document.getElementById('modale-titre').textContent = titre;
@@ -2904,24 +2871,23 @@
     modale.addEventListener('click', e => { if (e.target === modale) fermerModale(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerModale(); });
 
-    const NOTE_FICTIVE = "Nombre de places et contact fictifs : aucune source publique ne diffuse "
-      + "la disponibilité des ports. À remplacer par une donnée obtenue auprès des gestionnaires.";
-
-    function modalePort(p) {
-      // Noms de champs de DOCUMENTATION_FONCTIONNELLE.md §4.0 (C1) ; repli sur les
-      // anciens noms pour les fichiers territoriaux pas encore renommés.
-      const nomPort = p.nom_port_de_plaisance || p.nom || '—';
-      const commune = p.nom_commune || p.commune || '';
-      ouvrirModale(`Port de plaisance : ${nomPort}${commune ? ' — Commune :' + commune : ''}`,
-        `Vous êtes dans un bassin portuaire qui
-         dépend de la capitainerie du port concerné. Un mouillage en port est une
-         excellente option pour préserver les écosystèmes marins : le navire est amarré
-         à un équipement fixe, sans ancre qui laboure le fond.<br><br>
-         Il reste <strong>${p.places_disponibles} place${p.places_disponibles>1?'s':''}
-         disponible${p.places_disponibles>1?'s':''}</strong>
-         à ${nomPort}.<br><br>
-         Faites votre demande auprès de ${p.contact}.`,
-        NOTE_FICTIVE);
+    /* v2.58 : fenêtre d'une zone portuaire du Shom (couche hrbare_polygon).
+       Nom en français (`nobjnm`) de préférence, sinon `objnam` (souvent en
+       anglais) ; environ une zone sur deux n'a aucun nom. `ninfom` (rare) est
+       une information du Shom en français, ajoutée telle quelle. */
+    function modaleZonePort(z) {
+      const nom = z && (z.nobjnm || z.objnam);
+      // Texte d'un service tiers inséré dans du HTML : échappé.
+      const info = z && z.ninfom ? '<br><br>Information du Shom : '
+        + String(z.ninfom).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) : '';
+      ouvrirModale(nom ? `Zone portuaire : ${nom}` : 'Zone portuaire',
+        `Vous êtes dans une zone portuaire qui dépend du gestionnaire du port
+         (capitainerie). Un mouillage en port est une excellente option pour
+         préserver les écosystèmes marins.<br><br>
+         Renseignez-vous sur les places disponibles auprès de la capitainerie du
+         port ou de la DDTM de votre département.${info}`,
+        "Limites de port : Shom, 2021, Informations portuaires, Licence Ouverte. "
+        + "Le Shom ne diffuse ni capacité d'accueil ni contact.");
     }
     function modaleZmel(z) {
       // Noms de champs des vraies ZMEL (Cerema/CACEM, v2.9) : nom_zmel, lieu_dit_s,
@@ -4864,11 +4830,14 @@
       const { lng, lat } = lngLat;
       const jeton = ++jetonClic;
 
-      // Un clic sur un port ou une ZMEL ouvre leur modale dédiée (gérée par les
-      // écouteurs attachés à ces couches, plus haut) : ni AOT individuel, ni
-      // marqueur, ni popup de coordonnées n'ont de sens sur ces zones.
-      const ciblesOrientation = ['ports-pts-c','zmel-fill'].filter(l => map.getLayer(l));
-      if (ciblesOrientation.length && map.queryRenderedFeatures(point, { layers:ciblesOrientation }).length) return;
+      // Un clic dans une ZMEL ou une zone portuaire ouvre sa fenêtre dédiée :
+      // ni AOT individuel, ni marqueur, ni popup de coordonnées n'ont de sens
+      // sur ces zones. v2.58 : reconnues sur leurs contours chargés, couche
+      // cochée ou non (décision de Nicolas, 08/12/2026) ; la ZMEL passe avant.
+      const zmelIci = zoneAuPoint(lngLat, 'zmel');
+      if (zmelIci) { modaleZmel(zmelIci.properties); return; }
+      const portIci = zoneAuPoint(lngLat, 'zonesport');
+      if (portIci) { modaleZonePort(portIci.properties); return; }
 
       // v2.27 : le panneau réduit RESTE réduit quand l'usager clique un nouveau
       // point, et seule la barre se met à jour. Première écriture : il se

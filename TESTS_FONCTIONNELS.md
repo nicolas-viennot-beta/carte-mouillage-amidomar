@@ -1152,6 +1152,9 @@ la v2.17 (inversion de la charge de la preuve et garde-fou de couverture).*
     - Vérification : visuelle.
 
 12. **Modales Port et ZMEL conservées (pas de popup)**
+    - *v2.58 : `modalePort` est retiré avec les ports fictifs ; la fenêtre
+      d'un port est désormais `modaleZonePort(z)` (« Zone portuaire : {nom} »,
+      §29). Le reste du test vaut pour `modaleZmel` et `modaleZonePort`.*
     - Action : lire `modalePort(p)` et `modaleZmel(z)`.
     - Attendu : ces deux cas utilisent toujours la modale existante (pas le
       nouveau système de popup non bloquant). **La phrase « Pas d'AOT
@@ -1465,6 +1468,9 @@ la v2.17 (inversion de la charge de la preuve et garde-fou de couverture).*
      modification du fichier avant de le considérer livrable.
 
 1ter. **Test d'exécution des modales Port et ZMEL (v1.5, ZMEL revue v2.9)**
+   - *v2.58 : la partie « port » est remplacée par `modaleZonePort`, exécutée
+     par `test_zones_portuaires_chromium.js` (§29.2 : avec nom, sans nom,
+     `ninfom` échappé). Plus d'accord sur un nombre de places.*
    - Action : extraire `modalePort` et `modaleZmel` du script, les exécuter
      (Node.js ou navigateur headless) avec un `ouvrirModale` simulé/réel qui
      capture ses arguments, sur plusieurs jeux : vraie ZMEL sans `mailto`,
@@ -1486,6 +1492,9 @@ la v2.17 (inversion de la charge de la preuve et garde-fou de couverture).*
      voir aussi §20bis).
 
 1quater. **Noms de champs des fichiers de données (v1.5)**
+   - *v2.58 : `data/ports-plaisance.geojson` et `SECOURS.ports` n'existent
+     plus ; `test_donnees_aot.py` vérifie désormais leur absence. Le test
+     vaut pour les ZMEL.*
    - Action : lire `data/ports-plaisance.geojson`, `data/zmel.geojson` et les
      jeux `SECOURS` correspondants dans `index.html`.
    - Attendu : `nom_port_de_plaisance` et `nom_commune` pour les ports,
@@ -2308,6 +2317,11 @@ n'est pas le code :
      cartographique.**
 
 12. **Arrivée de loin : les écouteurs de couche doivent répondre au clic rejoué (v2.25.2)**
+   - *v2.58 : les pastilles de ports sont retirées et les zones ne passent
+     plus par `queryRenderedFeatures` (test sur les contours chargés,
+     `zoneAuPoint`). À rejouer avec `48.0990, -4.3250` (zone portuaire
+     « Port de Douarnenez ») à la place de Port-Haliguen : attendu, la
+     fenêtre « Zone portuaire : Port de Douarnenez », sans marqueur.*
    - *Dernière exécution : 14 oct. 2026, sur la version publiée (078757e) —
      après un passage par `43.267710, 6.622611`, la saisie `47.4869, -3.0997`
      ouvre la modale « Port de plaisance : Port-Haliguen — Commune : Quiberon »,
@@ -3323,7 +3337,7 @@ qui est dessiné en son centre (rien par-dessus). Réécrit pour la v2.52 (37 v�
 *Harnais : `test_accessibilite_couches_chromium.js` (Playwright, 1440 × 900). Voir DOCUMENTATION_FONCTIONNELLE.md §5.0.*
 
 ### 25.1 Ordre de dessin
-1. Les 8 dernières couches du style sont, dans l'ordre : `aot-cercles-fill`, `aot-cercles-line`, `aot-points-c`, `ports-pts-halo`, `ports-pts-c`, `mon-cercle-fill`, `mon-cercle-halo`, `mon-cercle-line`.
+1. Les 6 dernières couches du style sont, dans l'ordre : `aot-cercles-fill`, `aot-cercles-line`, `aot-points-c`, `mon-cercle-fill`, `mon-cercle-halo`, `mon-cercle-line` *(v2.58 : `ports-pts-halo` et `ports-pts-c` retirées avec les ports fictifs)*.
 2. `aot-points-c` est au-dessus de toutes les couches en tuiles (`*-layer`).
 
 ### 25.2 Zones AOT
@@ -3390,3 +3404,32 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 3. Aucune erreur de page.
 
 *Dernière exécution : 7 déc. 2026, en local servi en HTTP (Chromium) — points 1 à 3 OK sur les 701 zones : 130 fenêtres sans phrase de capacité (« Non renseigné », « Non concerné », vide), 571 avec, 0 phrase fautive, 0 erreur de page. Harnais rejoués : tous au vert (deux ont dépassé le délai de chargement au premier passage, machine occupée, et passent au second). Version publiée : vérifiée le 8 déc. 2026 (701 contours ; Île-de-Bréhat sans phrase de capacité, Plage des Carrés « 37 navires »).*
+
+## 29. Zones portuaires du Shom, détection couche décochée, ports fictifs retirés *(v2.58)*
+
+*Harnais : `test_zones_portuaires_chromium.js` (Playwright, 1440 × 900, réseau coupé, WFS du Shom simulé par `page.route` : une zone nommée à Douarnenez, une zone sans nom avec un `ninfom` contenant du HTML, une zone qui recouvre la ZMEL « Etel - Le Pradic »). Voir DOCUMENTATION_FONCTIONNELLE.md §4.0 C1, §4.1.a, §5.*
+
+### 29.1 Couche et légende
+1. Une seule requête `hrbare_polygon`, `propertyName=objnam,nobjnm,ninfom,geometry`.
+2. Source `zonesport`, couches `zonesport-fill` (vert `#006700`, opacité 0,15) et `zonesport-line`, cochée par défaut ; case « Zones portuaires », statut ✓.
+3. Pictos « Informations portuaires » et « Zones portuaires » non cliquables ; picto ZMEL toujours cliquable.
+4. Plus de source ni de couche `ports-pts`, plus de `modalePort` ni de `portsData`.
+
+### 29.2 Clic dans une zone portuaire
+1. Zone nommée : fenêtre « Zone portuaire : Port de Douarnenez » (nom français `nobjnm` préféré à `objnam`), texte « …dépend du gestionnaire du port (capitainerie)… » et « …auprès de la capitainerie du port ou de la DDTM… », **sans** la phrase sur l'ancre ; note « Limites de port : Shom, 2021, Informations portuaires, Licence Ouverte. Le Shom ne diffuse ni capacité d'accueil ni contact. » ; aucun repère.
+2. Zone sans nom : titre « Zone portuaire » ; « Information du Shom : … » ajoutée, HTML échappé.
+
+### 29.3 Priorité et couche décochée
+1. Point dans une ZMEL située dans une zone portuaire : la fenêtre ZMEL s'ouvre.
+2. Couches « Zones portuaires » et « ZMEL » décochées (masquées) : un clic dans la zone portuaire et un clic dans la ZMEL ouvrent toujours leur fenêtre, sans repère.
+3. Aucune erreur de page.
+
+### 29.4 Shom en panne
+1. Requête refusée : statut ✗ « Service injoignable depuis ce navigateur », pas de source `zonesport`.
+2. Clic à Douarnenez : pas de fenêtre de zone portuaire. Aucune erreur de page.
+
+### 29.5 À vérifier en réel (version publiée)
+1. La couche charge les 94 zones du vrai flux (statut ✓) ; un vrai clic dans le port de Douarnenez (`48.0990, -4.3250`) ouvre « Zone portuaire : Port de Douarnenez ».
+2. Un clic dans le port de Saint-Tropez place un point comme en mer (pas de zone chez le Shom).
+
+*Dernière exécution : 8 déc. 2026, en local servi en HTTP (Chromium) — §29.1 à §29.4 : 25 OK, 0 échec. Harnais rejoués : tous au vert, sauf `test_interface_chromium.js` (§10.9bis « virgule ambiguë », et parfois §10.8) et `test_fond_recherche_chromium.js` (démarrage avant chargement du fond), instables avec le réseau ouvert : mêmes échecs constatés le même jour sur la version publiée précédente (3 passages sur 3 pour §10.9bis), donc sans lien avec la v2.58.*

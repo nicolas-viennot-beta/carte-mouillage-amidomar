@@ -69,9 +69,11 @@ if m:
           "-3.12991,47.44856" not in m.group(1).replace(" ", ""))
 
 # --- champs des autres jeux (test 6.1quater) ----------------------------
-ports = json.load(open(PROJ + "/data/ports-plaisance.geojson", encoding="utf-8"))
-check("ports : nom_port_de_plaisance / nom_commune inchanges",
-      all("nom_port_de_plaisance" in p["properties"] and "nom_commune" in p["properties"] for p in ports["features"]))
+# v2.58 : ports de plaisance fictifs retires (places et contacts inventes).
+check("ports fictifs retires : plus de data/ports-plaisance.geojson",
+      not os.path.exists(PROJ + "/data/ports-plaisance.geojson"))
+check("ports fictifs retires : plus de SECOURS.ports ni de places_disponibles dans index.html",
+      "places_disponibles" not in html and "nom_port_de_plaisance" not in html)
 zm = json.load(open(PROJ + "/data/zmel.geojson", encoding="utf-8"))
 check("zmel : nom_zmel inchange", all("nom_zmel" in z["properties"] for z in zm["features"]))
 
