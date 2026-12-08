@@ -35,7 +35,7 @@ let ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK   ':'ECHEC')+'
  chk('fichier chargé : 701 contours (ni 3 de secours, ni 647)', r.n === 701, String(r.n));
  chk('source et couches zmel / zmel-fill / zmel-line présentes', r.src && r.fill && r.line);
  chk('vraie ZMEL (Étel) : titre « …: Etel - Le Pradic » (commune = nom, omise)', /: Etel - Le Pradic$/.test(r.reel.titre), r.reel.titre);
- chk('vraie ZMEL (Étel) : ligne capacité d’accueil affichée', /Capacité d'accueil : .+ navires\./.test(r.reel.texte), r.reel.texte.slice(-160));
+ chk('vraie ZMEL (Étel, postes « Non renseigné ») : pas de ligne capacité (v2.57)', !/Capacité d'accueil/.test(r.reel.texte), r.reel.texte.slice(-160));
  chk('note : « Cerema / Géolittoral, millésime 2026 »', /Cerema \/ Géolittoral, millésime 2026/.test(r.reel.note), r.reel.note);
  chk('schéma des fichiers publiés : lieu-dit et capacité 7 lus', /: Ancienne - Anse - Quelque part$/.test(r.ancien.titre) && /Capacité d'accueil : 7 navires\./.test(r.ancien.texte), r.ancien.titre);
  chk('capacité absente : pas de ligne « Capacité d\'accueil »', !/Capacité d'accueil/.test(r.sans.texte));
