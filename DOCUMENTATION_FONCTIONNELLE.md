@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.56 (décembre 2026)  
+**Version:** 2.57 (décembre 2026)  
 **Dernière mise à jour:** 4 décembre 2026  
 **URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
 
@@ -138,7 +138,7 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 #### C2 — ZMEL
 - Titre *(v2.9)* : « Zone de mouillages et d'équipements légers : {nom_zmel} - {lieu_dit_s} - {commune} », en ne gardant que les parties renseignées et différentes de `nom_zmel` (« cette zone » à la place de `nom_zmel` si le nom manque, par exemple au clic depuis la légende).
 - Corps *(v2.9)* : « Vous êtes sur une ZMEL qui dépend de la commune ou du gestionnaire local. Les corps-morts y sont installés et entretenus, ce qui évite le labourage du fond par les ancres. C'est un très bon projet. S'y installer est **nettement moins dommageable** qu'un mouillage individuel. »
-  - si une capacité est renseignée (`nb_postes_`, repli `nb_postes` pour l'ancien schéma fictif) : « Capacité d'accueil : {n} navires. » — affichée telle quelle, sans mise en forme du pluriel (la donnée source `nb_postes_` est un nombre total agrégé, en texte)
+  - si une capacité est renseignée (`nb_postes_`, repli `nb_postes` pour l'ancien schéma fictif ; *v2.57* : les valeurs « Non renseigné » et « Non concerné » comptent comme absentes) : « Capacité d'accueil : {n} navires. » — affichée telle quelle, sans mise en forme du pluriel (la donnée source `nb_postes_` est un nombre total agrégé, en texte)
   - si `mailto` est renseigné : « Faites votre demande directement auprès de la ZMEL : {mailto} » (lien) ; sinon (cas de la quasi-totalité des vraies ZMEL, qui n'ont pas d'e-mail dans la donnée source) : « Renseignez-vous sur les places disponibles auprès de son gestionnaire ou de la DDTM de votre département. »
 - Note *(v2.10, source mise à jour en v2.56)* : « Zone officielle (Cerema / Géolittoral, millésime 2026, licence CC-BY). Capacité d'accueil arrondie au total ; aucun contact e-mail direct n'est disponible dans cette source. »
 - Variables : `nom_zmel` (repli `nom`), `lieu_dit_s`, `commune` (repli `nom_commune`), `nb_postes_` (repli `nb_postes`), `mailto`.
@@ -1557,6 +1557,12 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.57 — 4 décembre 2026
+**Fenêtre ZMEL : plus de « Capacité d'accueil : Non renseigné navires »**
+- Défaut constaté en v2.56, correction validée par Nicolas le 04/12/2026.
+- Quand la source écrit « Non renseigné » ou « Non concerné » à la place du nombre de postes (128 contours sur 701), la phrase de capacité n'est plus affichée. Le reste de la fenêtre ne change pas.
+- Non traité : 4 contours portent un texte libre (« 1 poste réservé aux navires professionnels », « 15 ELP »…), encore suivi du mot « navires ».
 
 ### v2.56 — 4 décembre 2026
 **ZMEL : millésime 2026 de Géolittoral**

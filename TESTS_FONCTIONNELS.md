@@ -3382,3 +3382,11 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 4. Aucune erreur de page.
 
 *Dernière exécution : 4 déc. 2026, en local servi en HTTP (Chromium) — points 1 à 4 OK (701 contours chargés, hachures, fenêtres vérifiées à La Bernerie-en-Retz, Séné, Saint-Pierre et Bréhat, 0 erreur de page). Harnais rejoués : tous au vert ; `test_interface_chromium.js` instable (§10.9bis) sur cette version comme sur la précédente, avec au moins un passage à 22/22 sur chacune. Version publiée : vérifiée le 4 déc. 2026 (701 contours chargés, vrai clic sur la ZMEL « Plage des Carrés », La Bernerie-en-Retz : fenêtre, capacité et nouvelle note conformes).*
+
+## 28. Fenêtre ZMEL sans nombre de postes *(v2.57)*
+
+1. ZMEL avec « Non renseigné » (Île-de-Bréhat) ou « Non concerné » : aucune phrase « Capacité d'accueil » ; le reste de la fenêtre est inchangé.
+2. ZMEL avec un nombre : « Capacité d'accueil : {n} navires. »
+3. Aucune erreur de page.
+
+*Dernière exécution : 7 déc. 2026, en local servi en HTTP (Chromium) — points 1 à 3 OK sur les 701 zones : 130 fenêtres sans phrase de capacité (« Non renseigné », « Non concerné », vide), 571 avec, 0 phrase fautive, 0 erreur de page. Harnais rejoués : tous au vert (deux ont dépassé le délai de chargement au premier passage, machine occupée, et passent au second). Version publiée : pas encore vérifiée.*

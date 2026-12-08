@@ -2938,7 +2938,9 @@
       const titre = partiesTitre.join(' - ');
       const capacite = z && (z.nb_postes_ != null && z.nb_postes_ !== '') ? z.nb_postes_
                       : (z && z.nb_postes != null ? z.nb_postes : null);
-      const postes = capacite != null
+      /* v2.57 : la source écrit « Non renseigné » ou « Non concerné » quand le
+         nombre manque ; dans ce cas la phrase est masquée. */
+      const postes = capacite != null && !/^non (renseign|concern)/i.test(String(capacite).trim())
         ? `<br><br>Capacité d'accueil : ${capacite} navires.` : '';
       const contact = z && z.mailto
         ? `<br><br>Faites votre demande directement auprès de la ZMEL :
