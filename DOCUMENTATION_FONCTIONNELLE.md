@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.58 (décembre 2026)  
+**Version:** 2.59 (décembre 2026)  
 **Dernière mise à jour:** 8 décembre 2026  
 **URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
 
@@ -131,9 +131,9 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 
 #### C1 — Zone portuaire *(v2.58, remplace « Port de plaisance »)*
 - Zone déclenchante : un polygone de la couche « Zones portuaires » (Shom, `hrbare_polygon`, §5), **que la couche soit cochée ou non** (décision de Nicolas, 08/12/2026). Le pictogramme de la légende n'ouvre rien.
-- Titre : « Zone portuaire : {nobjnm} » (nom français), repli sur `objnam` (souvent en anglais) ; « Zone portuaire » seul quand le Shom ne donne aucun nom (environ une zone sur deux).
+- Titre : « Zone portuaire : {nobjnm} » (nom français), repli sur `objnam` (souvent en anglais) ; « Zone portuaire » seul quand le Shom ne donne aucun nom (55 zones sur 94). *(v2.59)* Sans nom, une note `ninfom` « Limite du port de X » donne le titre « Zone portuaire : Port de X » et n'est alors pas répétée dans le texte (Concarneau, Larvor).
 - Corps : « Vous êtes dans une zone portuaire qui dépend du gestionnaire du port (capitainerie). Un mouillage en port est une excellente option pour préserver les écosystèmes marins. » puis « Renseignez-vous sur les places disponibles auprès de la capitainerie du port ou de la DDTM de votre département. » (texte validé par Nicolas le 08/12/2026, sans la phrase « le navire est amarré à un équipement fixe, sans ancre qui laboure le fond »).
-  - si `ninfom` est renseigné (rare) : « Information du Shom : {ninfom} », texte échappé (pas de HTML).
+  - si `ninfom` est renseigné (rare) et n'a pas servi de titre : « Information du Shom : {ninfom} », texte échappé (pas de HTML).
 - Note : « Limites de port : Shom, 2021, Informations portuaires, Licence Ouverte. Le Shom ne diffuse ni capacité d'accueil ni contact. »
 - Variables : `nobjnm`, `objnam`, `ninfom`.
 - *Retiré en v2.58* : l'ancienne fenêtre « Port de plaisance : {nom} — Commune : {commune} », ouverte par 6 pastilles vertes (`data/ports-plaisance.geojson`, Port-Haliguen, Tréboul, Moulin Blanc, Port Saint-Pierre, Saint-Tropez, Cavalaire). Les ports sont réels, mais les places disponibles et les contacts étaient **inventés** : retirés à la demande de Nicolas (08/12/2026). **Conséquence** : Saint-Tropez, Hyères, Cavalaire et Port-Haliguen n'ont pas de zone chez le Shom (ni de ZMEL : un port n'est pas une ZMEL) ; un clic dans ces ports place donc un point comme en mer, avec le verdict habituel du département.
@@ -910,7 +910,7 @@ Audit d'accessibilité demandé par Nicolas le 27/11/2026, confié à un agent i
 - ⬜ **Arrêtés de protection de biotope (APB)** *(v1.8)* — couche WMTS `Patrinat_APB` (IGN / INPN), **cochée par défaut**, statut `verifie` : nom de couche et tuiles confirmés le 21 septembre 2026 (voir §11, v1.8). Affichage seul, non identifiable au clic. Le serveur dessine les APB en orange vif (rvb 255, 128, 0), en fins contours et petits aplats : peu visibles quand on est dézoomé, et couleur proche de celle des aires marines protégées (légende : `#ff8000`, relevée sur les tuiles le 21/09/2026)
 
 ### Usages de la mer
-- 🟢 **Informations portuaires** — couche SHOM (image de symboles : sans nom de port, gestionnaire ni limites). Affichage seul : depuis la v2.58, son pictogramme n'ouvre plus de fenêtre, et les 6 pastilles de ports de plaisance (places fictives) qui l'accompagnaient sont retirées
+- 🟢 **Informations portuaires** — couche SHOM (image de symboles : sans nom de port, gestionnaire ni limites). Affichage seul, **décochée par défaut depuis la v2.59** (ses pictogrammes de poisson, d'ancre et d'équipements se superposaient aux contours des zones portuaires ; décision de Nicolas, 08/12/2026) ; depuis la v2.58, son pictogramme n'ouvre plus de fenêtre, et les 6 pastilles de ports de plaisance (places fictives) qui l'accompagnaient sont retirées
 - 🟢 **Zones portuaires** *(v2.58)* — limites de port du Shom, WFS `INFORMATIONS_PORTUAIRES_BDD_WFS:hrbare_polygon`, lu en direct au chargement (CORS ouvert, ~1,3 Mo, 1 à 2 s, délai borné à 8 s ; champs limités à `objnam`, `nobjnm`, `ninfom`). Cochée par défaut, aplat vert `#006700` à 15 % et contour. « Shom, 2021. Informations portuaires », Licence Ouverte. **94 zones, couverture partielle** : surtout ports de commerce, de pêche et militaires ; la plupart des ports de plaisance n'y sont pas (Var : rade de Toulon seulement) ; les circonscriptions des grands ports maritimes couvrent des estuaires entiers (Bordeaux, Rouen, Nantes-Saint-Nazaire, Le Havre). Clic : §4.0 C1
 - 🟢 **ZMEL** — fichier local `data/zmel.geojson` *(v2.56)* : 701 contours (288 noms, 211 communes, 19 départements, métropole et Antilles), © Cerema / Géolittoral d'après CACEM et DGAMPA, millésime 2026, licence CC-BY, converti depuis les shapefiles téléchargés le 04/12/2026 (`data/ZMEL_2026_12/`) — copie de référence dans `data/zmel-reel.geojson` ; capacité d'accueil telle que dans la source, contact (`mailto`) absent de la source
 - 🟢 **Cultures marines** *(v2.18)* — cadastre conchylicole des DDTM, en WMS sur GéoIDE, quatre flux sous une seule case : Finistère (1 406 parcelles, juin 2026), Ille-et-Vilaine (2 194, mars 2024), Charente-Maritime surfacique (13 391) et linéaire (1 254, février 2023). Un clic sur une parcelle déclenche un popup d'interdiction, sur la donnée réelle de la DDTM (§4.3ter). Pas de flux ailleurs : Manche (WFS en panne côté serveur), Morbihan, Vendée, Loire-Atlantique, Gironde (fichier à télécharger seulement). Remplace le polygone fictif de `data/cultures-marines.geojson`, supprimé
@@ -1565,6 +1565,13 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.59 — 8 décembre 2026
+**Zones portuaires : symboles du Shom décochés, nom tiré de « Limite du port de X »**
+- Retour de Nicolas sur la v2.58 (capture de Concarneau) : les symboles de poisson et d'ancre restaient affichés, et la fenêtre n'affichait pas le nom du port. Solution validée le 08/12/2026.
+- (a) La couche « Informations portuaires » (image de symboles du Shom) est **décochée par défaut** ; elle reste disponible dans le panneau des couches.
+- (b) À Concarneau, le Shom ne remplit aucun champ de nom : le nom n'est que dans la note « Limite du port de Concarneau ». Quand le nom manque et que la note a cette forme, le titre devient « Zone portuaire : Port de X » et la note n'est plus répétée. Concerne Concarneau et Larvor ; les 55 autres zones sans nom gardent « Zone portuaire » (un nom par la commune demanderait une nouvelle source, non engagée).
+- Tests : `test_zones_portuaires_chromium.js` (TESTS_FONCTIONNELS.md §29), 3 contrôles ajoutés.
 
 ### v2.58 — 8 décembre 2026
 **Zones portuaires du Shom ; ZMEL et ports reconnus couche décochée ; ports fictifs retirés**

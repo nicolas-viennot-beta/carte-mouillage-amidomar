@@ -1,4 +1,4 @@
-// Carte AMIDOMAR — zones portuaires du Shom (TESTS_FONCTIONNELS.md §29, v2.58)
+// Carte AMIDOMAR — zones portuaires du Shom (TESTS_FONCTIONNELS.md §29, v2.58 et v2.59)
 //   node test_zones_portuaires_chromium.js   — Playwright requis
 // Serveur HTTP local, réseau externe coupé. Le WFS du Shom (hrbare_polygon)
 // est simulé par page.route : une zone nommée à Douarnenez, une zone sans nom
@@ -17,7 +17,7 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  r.writeHead(200,{'Content-Type':T[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
 let ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK   ':'ECHEC')+' | '+l+(c||!d?'':' — '+d));};
 const carre=(x,y,d)=>({type:'Polygon',coordinates:[[[x-d,y-d],[x+d,y-d],[x+d,y+d],[x-d,y+d],[x-d,y-d]]]});
-const PORT_X=-4.33, PORT_Y=48.096, ANON_X=-4.10, ANON_Y=47.97;
+const PORT_X=-4.33, PORT_Y=48.096, ANON_X=-4.10, ANON_Y=47.97, CONC_X=-3.91, CONC_Y=47.87;
 
 async function ouvrir(b, shomOk, etel) {
   const page=await b.newPage({viewport:{width:1440,height:900}});
@@ -31,7 +31,8 @@ async function ouvrir(b, shomOk, etel) {
       if (!shomOk) return route.abort();
       const f=[
         {type:'Feature',properties:{objnam:'Douarnenez harbour',nobjnm:'Port de Douarnenez',ninfom:null},geometry:carre(PORT_X,PORT_Y,0.01)},
-        {type:'Feature',properties:{objnam:null,nobjnm:null,ninfom:'Limite du port <b>de</b> Larvor'},geometry:carre(ANON_X,ANON_Y,0.01)}];
+        {type:'Feature',properties:{objnam:null,nobjnm:null,ninfom:'Limite du port <b>de</b> Larvor'},geometry:carre(ANON_X,ANON_Y,0.01)},
+        {type:'Feature',properties:{objnam:null,nobjnm:null,ninfom:'Limite du port de Concarneau'},geometry:carre(CONC_X,CONC_Y,0.01)}];
       if (etel) f.push({type:'Feature',properties:{objnam:null,nobjnm:'Port recouvrant',ninfom:null},geometry:carre(etel[0],etel[1],0.02)});
       return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({type:'FeatureCollection',features:f})});
     }
@@ -76,6 +77,7 @@ const cliquer=(page,x,y)=>page.evaluate(async ([x,y])=>{
     vis: map.getLayoutProperty('zonesport-fill','visibility'),
     label: document.getElementById('tg-zonesport') && document.getElementById('tg-zonesport').parentElement.textContent,
     st: document.getElementById('st-zonesport').textContent, n: zonesChargees.zonesport.length,
+    portsVis: map.getLayoutProperty('ports-layer','visibility'), portsCb: document.getElementById('tg-ports').checked,
     pictoPort: document.getElementById('tg-ports').parentElement.querySelector('svg.layer-dot.cliquable'),
     pictoZp: document.getElementById('tg-zonesport').parentElement.querySelector('svg.layer-dot.cliquable'),
     pictoZmel: !!document.getElementById('tg-zmel').parentElement.querySelector('svg.layer-dot.cliquable'),
@@ -86,7 +88,8 @@ const cliquer=(page,x,y)=>page.evaluate(async ([x,y])=>{
   chk('aplat vert léger (0,15) et contour #006700', c.op===0.15 && c.col==='#006700', c.op+' '+c.col);
   chk('cochée par défaut', c.vis==='visible', c.vis);
   chk('case « Zones portuaires » dans la légende, statut ✓', /Zones portuaires/.test(c.label||'') && c.st==='✓', c.st);
-  chk('3 zones simulées chargées', c.n===3, String(c.n));
+  chk('4 zones simulées chargées', c.n===4, String(c.n));
+  chk('« Informations portuaires » décochée par défaut (v2.59)', c.portsVis==='none' && c.portsCb===false, c.portsVis+' '+c.portsCb);
   chk('picto « Informations portuaires » non cliquable', c.pictoPort===null);
   chk('picto « Zones portuaires » non cliquable', c.pictoZp===null);
   chk('picto ZMEL toujours cliquable', c.pictoZmel);
@@ -101,6 +104,10 @@ const cliquer=(page,x,y)=>page.evaluate(async ([x,y])=>{
   m=await cliquer(page,ANON_X,ANON_Y);
   chk('zone sans nom : titre « Zone portuaire »', m.titre==='Zone portuaire', m.titre);
   chk('information du Shom ajoutée, HTML neutralisé', /Information du Shom : Limite du port &lt;b&gt;de&lt;\/b&gt; Larvor/.test(m.texte), m.texte);
+
+  m=await cliquer(page,CONC_X,CONC_Y);
+  chk('sans nom, note « Limite du port de Concarneau » : titre « Zone portuaire : Port de Concarneau » (v2.59)', m.titre==='Zone portuaire : Port de Concarneau', m.titre);
+  chk('… et la note n\'est pas répétée dans le texte', !/Information du Shom/.test(m.texte), m.texte.slice(-120));
 
   console.log('--- §29.3  Priorité et couche décochée ---');
   m=await cliquer(page,etel[0],etel[1]);

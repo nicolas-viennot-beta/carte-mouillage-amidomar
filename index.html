@@ -1291,7 +1291,9 @@
         id:'ports', label:'Informations portuaires', couleur:'#006700',
         picto:'symbole', statut:'verifie',
         tiles: WMS('https://services.data.shom.fr/INSPIRE/wms/r','INFORMATIONS_PORTUAIRES_PYR_PNG_3857_WMSR'),
-        visible:true, attribution:'© SHOM',
+        // v2.59 : décochée par défaut (décision de Nicolas, 08/12/2026) — ses
+        // pictogrammes se superposaient aux contours des zones portuaires.
+        visible:false, attribution:'© SHOM',
         note:"Couche de symboles et d'annotations, sans aplat de couleur. Elle n'indique ni le nom du port, ni son gestionnaire, ni ses limites." },
 
       /* v2.58 : limites de port du Shom, lues en direct sur son WFS (CORS
@@ -2874,12 +2876,17 @@
     /* v2.58 : fenêtre d'une zone portuaire du Shom (couche hrbare_polygon).
        Nom en français (`nobjnm`) de préférence, sinon `objnam` (souvent en
        anglais) ; environ une zone sur deux n'a aucun nom. `ninfom` (rare) est
-       une information du Shom en français, ajoutée telle quelle. */
+       une information du Shom en français, ajoutée telle quelle.
+       v2.59 : sans nom, une note « Limite du port de X » (Concarneau, Larvor)
+       donne le titre « Port de X », et n'est alors pas répétée dessous. */
     function modaleZonePort(z) {
-      const nom = z && (z.nobjnm || z.objnam);
+      let nom = z && (z.nobjnm || z.objnam);
+      let ninfom = z && z.ninfom;
+      const limite = !nom && ninfom && /^Limite du port d(e |')(.+?)\.?$/.exec(String(ninfom).trim());
+      if (limite) { nom = 'Port d' + limite[1] + limite[2]; ninfom = null; }
       // Texte d'un service tiers inséré dans du HTML : échappé.
-      const info = z && z.ninfom ? '<br><br>Information du Shom : '
-        + String(z.ninfom).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) : '';
+      const info = ninfom ? '<br><br>Information du Shom : '
+        + String(ninfom).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) : '';
       ouvrirModale(nom ? `Zone portuaire : ${nom}` : 'Zone portuaire',
         `Vous êtes dans une zone portuaire qui dépend du gestionnaire du port
          (capitainerie). Un mouillage en port est une excellente option pour

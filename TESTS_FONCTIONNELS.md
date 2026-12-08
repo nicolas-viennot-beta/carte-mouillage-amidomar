@@ -3412,12 +3412,13 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 ### 29.1 Couche et légende
 1. Une seule requête `hrbare_polygon`, `propertyName=objnam,nobjnm,ninfom,geometry`.
 2. Source `zonesport`, couches `zonesport-fill` (vert `#006700`, opacité 0,15) et `zonesport-line`, cochée par défaut ; case « Zones portuaires », statut ✓.
-3. Pictos « Informations portuaires » et « Zones portuaires » non cliquables ; picto ZMEL toujours cliquable.
+3. Pictos « Informations portuaires » et « Zones portuaires » non cliquables ; picto ZMEL toujours cliquable. *(v2.59)* « Informations portuaires » décochée par défaut (`ports-layer` masquée).
 4. Plus de source ni de couche `ports-pts`, plus de `modalePort` ni de `portsData`.
 
 ### 29.2 Clic dans une zone portuaire
 1. Zone nommée : fenêtre « Zone portuaire : Port de Douarnenez » (nom français `nobjnm` préféré à `objnam`), texte « …dépend du gestionnaire du port (capitainerie)… » et « …auprès de la capitainerie du port ou de la DDTM… », **sans** la phrase sur l'ancre ; note « Limites de port : Shom, 2021, Informations portuaires, Licence Ouverte. Le Shom ne diffuse ni capacité d'accueil ni contact. » ; aucun repère.
 2. Zone sans nom : titre « Zone portuaire » ; « Information du Shom : … » ajoutée, HTML échappé.
+3. *(v2.59)* Zone sans nom dont la note est « Limite du port de Concarneau » : titre « Zone portuaire : Port de Concarneau », pas de ligne « Information du Shom ».
 
 ### 29.3 Priorité et couche décochée
 1. Point dans une ZMEL située dans une zone portuaire : la fenêtre ZMEL s'ouvre.
@@ -3433,3 +3434,5 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 2. Un clic dans le port de Saint-Tropez place un point comme en mer (pas de zone chez le Shom).
 
 *Dernière exécution : 8 déc. 2026, en local servi en HTTP (Chromium) — §29.1 à §29.4 : 25 OK, 0 échec. Harnais rejoués : tous au vert, sauf `test_interface_chromium.js` (§10.9bis « virgule ambiguë », et parfois §10.8) et `test_fond_recherche_chromium.js` (démarrage avant chargement du fond), instables avec le réseau ouvert : mêmes échecs constatés le même jour sur la version publiée précédente (3 passages sur 3 pour §10.9bis), donc sans lien avec la v2.58. Version publiée : vérifiée le 8 déc. 2026 (dcb42c4) — 94 zones chargées, statut ✓, plus de pastilles de ports ; clic dans le port de Douarnenez (`48.0990, -4.3250`) : « Zone portuaire : Port de Douarnenez » et la note Shom, couche cochée puis décochée ; console : seulement les 404 de tuiles hors emprise déjà documentés. Essai local sur le vrai flux le même jour : « Port de Brest » à `48.38, -4.47` ; à Saint-Tropez, l'ancienne position de pastille tombe à terre (pas de zone Shom).*
+
+*v2.59 — 8 déc. 2026, en local servi en HTTP (Chromium) : §29 à 28 OK, 0 échec (3 contrôles ajoutés).*

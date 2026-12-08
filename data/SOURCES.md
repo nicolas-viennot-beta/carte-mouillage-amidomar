@@ -712,6 +712,9 @@ revérifier dans un port.
 > ~1,3 Mo, 1 à 2 s, délai borné à 8 s) et teste le clic sur ces contours.
 > `nobjnm` est le nom français (souvent vide), `objnam` souvent en anglais
 > (« Le Guilvinec harbour »).
+> Piège (08/12/2026) : **37 zones sur 94 ont un nom** ; pour Concarneau et
+> Larvor, le nom n'est que dans `ninfom` (« Limite du port de Concarneau »),
+> repris comme titre depuis la v2.59.
 > `hrbare_polygon`, millésime **07/2021**, Licence Ouverte v2.0, citation
 > « Shom, 2021. Informations portuaires ». **CORS ouvert**
 > (`Access-Control-Allow-Origin: *`), GeoJSON en EPSG:4326 accepté.
