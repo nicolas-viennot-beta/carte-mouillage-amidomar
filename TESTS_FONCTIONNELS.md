@@ -3389,4 +3389,4 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 2. ZMEL avec un nombre : « Capacité d'accueil : {n} navires. »
 3. Aucune erreur de page.
 
-*Dernière exécution : 7 déc. 2026, en local servi en HTTP (Chromium) — points 1 à 3 OK sur les 701 zones : 130 fenêtres sans phrase de capacité (« Non renseigné », « Non concerné », vide), 571 avec, 0 phrase fautive, 0 erreur de page. Harnais rejoués : tous au vert (deux ont dépassé le délai de chargement au premier passage, machine occupée, et passent au second). Version publiée : pas encore vérifiée.*
+*Dernière exécution : 7 déc. 2026, en local servi en HTTP (Chromium) — points 1 à 3 OK sur les 701 zones : 130 fenêtres sans phrase de capacité (« Non renseigné », « Non concerné », vide), 571 avec, 0 phrase fautive, 0 erreur de page. Harnais rejoués : tous au vert (deux ont dépassé le délai de chargement au premier passage, machine occupée, et passent au second). Version publiée : vérifiée le 8 déc. 2026 (701 contours ; Île-de-Bréhat sans phrase de capacité, Plage des Carrés « 37 navires »).*
