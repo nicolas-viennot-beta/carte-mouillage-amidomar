@@ -1,7 +1,7 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.59 (décembre 2026)  
-**Dernière mise à jour:** 8 décembre 2026  
+**Version:** 2.60 (décembre 2026)  
+**Dernière mise à jour:** 9 décembre 2026  
 **URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
 
 ---
@@ -782,7 +782,7 @@ C'est l'erreur la plus courante sur des coordonnées recopiées. Si le couple sa
 - **Texte non numérique** (`Saint-Tropez`, `Le Pradic`) → le provider GPS ne renvoie rien et laisse la place à la Géoplateforme.
 
 #### Sélection d'un point : le clic carte est rejoué
-`onSelect` centre la carte (`jumpTo`, **zoom 14 minimum**, voir plus bas), attend que la carte soit peinte, puis **rejoue le clic** à cet endroit :
+`onSelect` centre la carte (`jumpTo`, **zoom minimum : échelle « 1 km »**, voir plus bas), attend que la carte soit peinte, puis **rejoue le clic** à cet endroit :
 
 ```js
 map.fire('click', { lngLat, point: map.project(lngLat), originalEvent: null });
@@ -796,7 +796,7 @@ Le corps du gestionnaire de clic a été extrait dans une fonction nommée, `tra
 
 > **Pourquoi pas un simple `isMoving()` + `areTilesLoaded()`** — c'était la première version, et elle était fausse. `jumpTo` est instantané, donc `isMoving()` est faux immédiatement, et `areTilesLoaded()` parle des **tuiles**, pas des couches GeoJSON du projet. En arrivant de loin, le clic partait sur un cadrage pas encore peint et `queryRenderedFeatures` ne trouvait rien : une coordonnée saisie sur un port ouvrait le popup de coordonnées au lieu de la modale du port, alors qu'un vrai clic au même endroit l'ouvrait. Le défaut est invisible en harnais headless (sans fond de carte, les deux gestes partent en branche « à terre » avant d'atteindre `queryRenderedFeatures`) : il n'a été vu qu'en conditions réelles, sur la version publiée. Voir TESTS_FONCTIONNELS.md §10.10 et §10.12.
 
-**Niveau de zoom à l'arrivée** *(v2.25.3)* — `Math.max(map.getZoom(), 14)`. Le plancher était à 16 : en venant de la vue France (zoom 5), le point arrivait sur un cadrage si serré qu'il ne restait plus de littoral pour se repérer, le popup et le panneau de légende occupant déjà une bonne part de l'écran. À 14, le golfe entier est lisible. Un **plancher** plutôt qu'un zoom fixe : qui était déjà plus près garde son échelle, ce qui sert à un instructeur vérifiant plusieurs coordonnées à la suite.
+**Niveau de zoom à l'arrivée** *(v2.25.3, plancher relevé en v2.60)* — `Math.max(map.getZoom(), zoomEchelleUnKm(lat))` : on arrive au cadrage où l'échelle en bas à droite affiche **« 1 km »** (zoom ≈ 12,2 à 12,3 : 12,33 à 43° N, 12,21 à 47,7° N, 12,16 à 49,5° N). Le zoom est **calculé selon la latitude** du point, car la taille d'un pixel au sol varie avec elle : un zoom fixe réglé pour le Var afficherait « 500 m » dans les Côtes-d'Armor. Formule de MapLibre (tuiles de 512 px) : mètres par pixel = 40 075 016,686 × cos(lat) / (512 × 2^zoom) ; on vise 1 km sur 90 px, sous les 100 px de largeur maximale de l'échelle, pour que son arrondi tombe toujours sur 1 km. En v2.60 (demande de Nicolas, 09/12/2026), le plancher à 14 (échelle « 300 m ») restait trop zoomé pour se repérer. Historique :  Le plancher était à 16 : en venant de la vue France (zoom 5), le point arrivait sur un cadrage si serré qu'il ne restait plus de littoral pour se repérer, le popup et le panneau de légende occupant déjà une bonne part de l'écran. À 14, le golfe entier est lisible. Un **plancher** plutôt qu'un zoom fixe : qui était déjà plus près garde son échelle, ce qui sert à un instructeur vérifiant plusieurs coordonnées à la suite (choix reconfirmé par Nicolas le 09/12/2026).
 
 > À ne pas confondre avec le plafond `maxZoom: 16` du `fitBounds` qui recadre sur une zone AOT cliquée depuis le bloc de règles locales (§4.4ter) : là c'est un **maximum**, ici un **minimum**. Avoir pris l'un pour l'autre est précisément l'erreur de la v2.25.
 
@@ -1565,6 +1565,14 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.60 — 9 décembre 2026
+**Arrivée sur un point GPS : échelle « 1 km » au minimum**
+- Demande de Nicolas : en saisissant des coordonnées GPS, le cadrage d'arrivée (zoom 14, échelle « 300 m ») reste trop serré ; il veut arriver par défaut sur une échelle « 1 km », pas moins.
+- Correction : le plancher `14` de `allerAuPointGps` devient `zoomEchelleUnKm(lat)`, zoom où l'échelle affiche « 1 km » (≈ 12,2 à 12,3), calculé selon la latitude du point (un zoom fixe donnerait « 500 m » vers 48,8° N).
+- Arbitré avec Nicolas : on garde un **plancher** (option A) — qui était déjà plus près garde son zoom ; l'option B (toujours exactement 1 km) est écartée.
+- Aucune couche n'a de `minzoom` : le clic rejoué trouve les mêmes entités (port, ZMEL).
+- Tests : TESTS_FONCTIONNELS.md §10.4bis mis à jour ; harnais `tests/test_recherche_gps.js` (zoom calculé : 1 km = 90 px du Var à la Manche) ; `tests/test_interface_chromium.js` §10.8 compare désormais les coordonnées à un pixel près (à ce zoom un pixel vaut ~11 m, le vrai clic tombe sur un pixel entier) ; échelle lue dans le navigateur.
 
 ### v2.59 — 8 décembre 2026
 **Zones portuaires : symboles du Shom décochés, nom tiré de « Limite du port de X »**

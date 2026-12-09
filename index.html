@@ -1581,6 +1581,18 @@
       return promesse;
     }
 
+    /* Zoom auquel l'échelle (ScaleControl, 100 px de large au plus) affiche
+       « 1 km » à cette latitude (v2.60). Un chiffre fixe ne convient pas : la
+       taille d'un pixel au sol varie avec la latitude, et un zoom réglé pour le
+       Var afficherait « 500 m » dans les Côtes-d'Armor. On vise 1 km sur 90 px,
+       une marge sous les 100 px pour que l'arrondi de l'échelle tombe toujours
+       sur 1 km. Formule de MapLibre (tuiles de 512 px) :
+       mètres par pixel = 40 075 016,686 × cos(latitude) / (512 × 2^zoom). */
+    function zoomEchelleUnKm(lat) {
+      const metresParPixel = 1000 / 90;
+      return Math.log2(40075016.686 * Math.cos(lat * Math.PI / 180) / (512 * metresParPixel));
+    }
+
     async function allerAuPointGps(coords) {
       const lngLat = new maplibregl.LngLat(coords.lon, coords.lat);
       /* Plancher à 14, pas 16 (v2.25.3) : en venant de la vue France, 16 posait
@@ -1589,8 +1601,10 @@
          zoom fixe, préserve l'échelle de travail de qui était déjà plus près :
          un instructeur qui vérifie plusieurs coordonnées à la suite garde la
          sienne. À ne pas confondre avec le plafond de 16 du fitBounds qui
-         recadre sur une zone AOT : là c'est un maximum, ici un minimum. */
-      const zoomCible = Math.max(map.getZoom(), 14);
+         recadre sur une zone AOT : là c'est un maximum, ici un minimum.
+         v2.60 (demande de Nicolas, 09/12/2026) : le plancher n'est plus 14
+         (échelle « 300 m ») mais le zoom où l'échelle affiche « 1 km ». */
+      const zoomCible = Math.max(map.getZoom(), zoomEchelleUnKm(coords.lat));
       const centre = map.getCenter();
       /* Caméra inchangée : la carte est déjà peinte à cet endroit, aucun `idle`
          ne sera émis et attendre coûterait le plafond pour rien. */

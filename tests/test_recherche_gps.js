@@ -107,8 +107,16 @@ check('placeholder ≤ 32 caractères', typeof g.placeholder==='string' && g.pla
  check("onSelect sur une entrée d'aide ne jette pas et ne fait rien", !jete, '');
 
  // --- test 4bis : plancher de zoom + absence de minzoom -----------------
- console.log('\n--- §10.4bis  Plancher de zoom et minzoom ---');
- check("allerAuPointGps utilise Math.max(map.getZoom(), 14)", /Math\.max\(\s*map\.getZoom\(\)\s*,\s*14\s*\)/.test(script), '');
+ console.log('\n--- §10.4bis  Plancher de zoom (échelle 1 km) et minzoom ---');
+ check("allerAuPointGps utilise Math.max(map.getZoom(), zoomEchelleUnKm(coords.lat))", /Math\.max\(\s*map\.getZoom\(\)\s*,\s*zoomEchelleUnKm\(\s*coords\.lat\s*\)\s*\)/.test(script), '');
+ // v2.60 : à la latitude visée, 1 km doit tenir dans les 100 px de l'échelle sans tomber sous 50 px (sinon « 500 m » ou « 2 km »)
+ const fZ = script.match(/function zoomEchelleUnKm\(lat\) \{[\s\S]*?\n    \}/);
+ const zoomEchelleUnKm = fZ ? new Function(fZ[0] + '; return zoomEchelleUnKm;')() : null;
+ const mpp = (lat, z) => 40075016.686 * Math.cos(lat * Math.PI / 180) / (512 * Math.pow(2, z));
+ const pxPourUnKm = lat => 1000 / mpp(lat, zoomEchelleUnKm(lat));
+ check('zoomEchelleUnKm : 1 km entre 50 et 100 px du Var (43°) à la Manche (49,5°)',
+   !!zoomEchelleUnKm && [43, 43.27, 47.7, 48.82, 49.5].every(l => { const p = pxPourUnKm(l); return p > 50 && p < 100; }),
+   zoomEchelleUnKm ? [43, 47.7, 49.5].map(l => l + '° → z ' + zoomEchelleUnKm(l).toFixed(2) + ', ' + pxPourUnKm(l).toFixed(1) + ' px').join(' ; ') : 'fonction introuvable');
  check('aucune couche de COUCHES ne déclare minzoom', !/\bminzoom\s*:/.test(script.slice(script.indexOf('const COUCHES'), script.indexOf('const map = new maplibregl.Map'))), '');
 
  console.log('\nRESULTAT §10 (Node) : '+ok+' OK, '+ko+' ECHEC');

@@ -2197,7 +2197,8 @@ n'est pas le code :
    - Attendu aussi : `onSelect` sur une entrée d'aide ne fait rien et ne jette pas.
    - Vérification : exécution (Node.js).
 
-4bis. **Niveau de zoom à l'arrivée (v2.25.3)**
+4bis. **Niveau de zoom à l'arrivée (v2.25.3, plancher « 1 km » en v2.60)**
+   - *Dernière exécution : 9 déc. 2026 (v2.60), en local servi en HTTP, navigateur intégré de l'app Claude, 800 px de large — depuis la vue France : `48.82196, -3.02859` → zoom 12,18, échelle « 1 km » (90 px) ; `43.267710, 6.622611` → zoom 12,32, « 1 km » ; depuis le zoom 15, `43.2600, 6.6300` → reste à 15 (« 100 m »). Aucune erreur JavaScript. Harnais : `test_recherche_gps.js` 60/60, `harness_integrite.js` OK, `test_interface_chromium.js` 22/22. **OK.** Version publiée : à vérifier après le push.*
    - *Dernière exécution : 14 oct. 2026, sur la version publiée (2ce7fb3), en
      fenêtre 1440×900 — arrivée depuis la vue France sur
      `43.267710, 6.622611` : la baie de la Bouillabaisse, le littoral, la zone
@@ -2206,8 +2207,14 @@ n'est pas le code :
      ce zoom : la modale de Port-Haliguen s'ouvre toujours — dézoomer n'a pas
      réduit la détection des entités au clic rejoué.*
    - Action : lire `allerAuPointGps` dans `index.html`.
-   - Attendu : `Math.max(map.getZoom(), 14)` — un **plancher** à 14, pas un zoom
-     fixe et pas 16.
+   - Attendu : `Math.max(map.getZoom(), zoomEchelleUnKm(coords.lat))` — un
+     **plancher** (pas un zoom fixe) au zoom où l'échelle affiche « 1 km »,
+     calculé selon la latitude (v2.60, demande de Nicolas du 09/12/2026 ; avant :
+     14, échelle « 300 m », jugé trop zoomé).
+   - Attendu à l'écran : depuis la vue France, saisir `43.267710, 6.622611`
+     (Var) puis `48.82196, -3.02859` (Côtes-d'Armor) → l'échelle en bas à droite
+     affiche **« 1 km »** dans les deux cas. Depuis un zoom plus proche (ex. 15),
+     une nouvelle saisie garde ce zoom.
    - *Pourquoi ce test existe* : le 14/10/2026, le plancher était à 16, repris par
      erreur du `maxZoom: 16` du `fitBounds` qui recadre sur une zone AOT — un
      **plafond de recadrage** pris pour un **plancher d'arrivée**. En venant de la
@@ -2254,6 +2261,10 @@ n'est pas le code :
      cascade, même message. C'est la seule assertion qui vérifie la promesse de
      conception (un seul chemin de code) ; tout le reste pourrait passer avec
      deux implémentations divergentes.
+   - **Coordonnées comparées à un pixel près (1e-4°)** depuis la v2.60 : à
+     l'échelle « 1 km » d'arrivée, un pixel vaut ~11 m au sol ; le vrai clic
+     tombe sur un pixel entier (`43.267708`), le clic rejoué sur la coordonnée
+     exacte (`43.267710`). Le reste de l'état est comparé strictement.
    - *Pourquoi ce test est formulé en comparaison et non en valeur absolue* :
      réseau coupé, il n'y a pas de fond de carte, donc `estSurLEau` n'a rien à
      lire et les deux gestes partent en branche « à terre » avec

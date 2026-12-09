@@ -82,7 +82,14 @@ const SEL_IN='.cartefacile-ctrl-search__input', SEL_R='.cartefacile-ctrl-search_
  await page.waitForTimeout(600);
  await page.mouse.click(centre.x, centre.y); await page.waitForTimeout(6500);
  const parClic=await etatPopup();
- chk('état identique entre les deux gestes', JSON.stringify(parGps)===JSON.stringify(parClic),
+ /* v2.60 : à l'échelle « 1 km » (zoom ≈ 12,3), un pixel vaut ~11 m au sol ; le vrai
+    clic tombe sur un pixel entier, le clic rejoué sur la coordonnée exacte. On
+    compare donc les coordonnées à un pixel près (1e-4°), le reste strictement. */
+ const sansCoords=e=>JSON.stringify(Object.assign({},e,{coords:undefined}));
+ const ecartCoords=(a,b)=>{const pa=String(a&&a.coords||'').split(',').map(Number),pb=String(b&&b.coords||'').split(',').map(Number);
+   return pa.length===2&&pb.length===2&&pa.concat(pb).every(isFinite)?Math.max(Math.abs(pa[0]-pb[0]),Math.abs(pa[1]-pb[1])):Infinity;};
+ chk('état identique entre les deux gestes (coordonnées à un pixel près)',
+     sansCoords(parGps)===sansCoords(parClic)&&ecartCoords(parGps,parClic)<1e-4,
      'gps='+JSON.stringify(parGps)+' clic='+JSON.stringify(parClic));
 
  // --- 9 : aide au format et absence de parasitage -----------------------
