@@ -2198,7 +2198,7 @@ n'est pas le code :
    - Vérification : exécution (Node.js).
 
 4bis. **Niveau de zoom à l'arrivée (v2.25.3, plancher « 1 km » en v2.60)**
-   - *Dernière exécution : 9 déc. 2026 (v2.60), en local servi en HTTP, navigateur intégré de l'app Claude, 800 px de large — depuis la vue France : `48.82196, -3.02859` → zoom 12,18, échelle « 1 km » (90 px) ; `43.267710, 6.622611` → zoom 12,32, « 1 km » ; depuis le zoom 15, `43.2600, 6.6300` → reste à 15 (« 100 m »). Aucune erreur JavaScript. Harnais : `test_recherche_gps.js` 60/60, `harness_integrite.js` OK, `test_interface_chromium.js` 22/22. **OK.** Version publiée : à vérifier après le push.*
+   - *Dernière exécution : 9 déc. 2026 (v2.60), en local servi en HTTP, navigateur intégré de l'app Claude, 800 px de large — depuis la vue France : `48.82196, -3.02859` → zoom 12,18, échelle « 1 km » (90 px) ; `43.267710, 6.622611` → zoom 12,32, « 1 km » ; depuis le zoom 15, `43.2600, 6.6300` → reste à 15 (« 100 m »). Aucune erreur JavaScript. Harnais : `test_recherche_gps.js` 60/60, `harness_integrite.js` OK, `test_interface_chromium.js` 22/22. **OK.** Version publiée vérifiée le 9 déc. 2026 (`ea12834`) : `48.82196, -3.02859` depuis la vue France → zoom 12,18, échelle « 1 km », panneau du point ouvert ; aucune erreur JavaScript (seuls les 404 de tuiles déjà connus). **OK.***
    - *Dernière exécution : 14 oct. 2026, sur la version publiée (2ce7fb3), en
      fenêtre 1440×900 — arrivée depuis la vue France sur
      `43.267710, 6.622611` : la baie de la Bouillabaisse, le littoral, la zone
